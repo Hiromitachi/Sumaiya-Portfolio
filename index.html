@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src blob:">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:,"><title>Sumaiya Kalim — Portfolio Claw Machine</title>
+  
+
+  
+  
+  
+  
+  <script src="matter.js"></script><script src="three.js"></script>
+
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="intro.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="collect.css">
+</head>
+
+<body>
+  <header class="site-header">
+<button id="helper" type="button" aria-label="Ask Bloop for a tip"><img alt="" src="still.png"><span id="hint" role="status"></span></button>
+    <a href="#" class="logo" id="logoPick" aria-label="Return to the claw machine"><span>sumaiya</span><span>.</span></a>
+    <nav class="glass-nav" aria-label="Portfolio sections">
+      <div class="nav-scroll" id="navScroll">
+        <button data-nav="0">about me</button>
+        <button data-nav="1">experience</button>
+        <button data-nav="2">education</button>
+        <button data-nav="6">projects</button>
+        <button data-nav="4">contact</button>
+        <button data-nav="3">skills</button>
+        <button data-nav="5">my design</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="stage" class="noise">
+    <div class="choose" aria-hidden="true"><span>Pick</span><em>a box</em></div>
+<div id="darkLayer" aria-hidden="true"></div>
+    <button id="chainWrap" type="button" aria-label="Pull cord to switch lights off" aria-pressed="false">
+      <span id="chain" class="lamp-cord" aria-hidden="true"><span class="cord-weight"></span></span>
+    </button>
+    <div id="claw" class="open" aria-hidden="true" style="--rodH:130px;--span:196px;left:50%">
+      <svg id="clawSvg" viewBox="0 0 240 360" width="196" height="294" aria-hidden="true">
+        <defs>
+          <linearGradient id="nickel" x1="0" x2=".85" y1="0" y2="1">
+            <stop stop-color="#262b34"/><stop offset=".13" stop-color="#f5f9ff"/><stop offset=".16" stop-color="#c5ccd4"/><stop offset=".31" stop-color="#4a515a"/>
+            <stop offset=".35" stop-color="#14171c"/><stop offset=".4" stop-color="#fdfcf8"/><stop offset=".48" stop-color="#a29a91"/>
+            <stop offset=".64" stop-color="#383b40"/><stop offset=".71" stop-color="#676d74"/><stop offset=".8" stop-color="#fff"/><stop offset=".87" stop-color="#9fa1a5"/><stop offset=".94" stop-color="#4d535d"/><stop offset="1" stop-color="#202225"/>
+          </linearGradient>
+          <linearGradient id="barrel" x2="1" y2="0">
+             <stop stop-color="#23232a"/><stop offset=".06" stop-color="#8b929a"/><stop offset=".14" stop-color="#faffff"/><stop offset=".22" stop-color="#bcc5c9"/><stop offset=".31" stop-color="#666e7a"/>
+             <stop offset=".44" stop-color="#202328"/><stop offset=".5" stop-color="#1e1d1f"/><stop offset=".53" stop-color="#969590"/><stop offset=".72" stop-color="#eeeae1"/>
+             <stop offset=".755" stop-color="white"/><stop offset=".82" stop-color="#909296"/><stop offset=".93" stop-color="#42454a"/><stop offset="1" stop-color="#191b20"/>
+          </linearGradient>
+          <linearGradient id="steelRod" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1e2024" />
+            <stop offset="28%" stop-color="#b9bec4" />
+            <stop offset="52%" stop-color="#ffffff" />
+            <stop offset="76%" stop-color="#5c6066" />
+            <stop offset="100%" stop-color="#22252a" />
+          </linearGradient>
+          <pattern id="steelThreadPat" width="8" height="3.2" patternUnits="userSpaceOnUse">
+            <rect width="8" height="1.4" fill="#181a1e" fill-opacity="0.58" />
+            <rect y="1.4" width="8" height="1.8" fill="#ffffff" fill-opacity="0.22" />
+          </pattern>
+          <linearGradient id="steelHousing" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#24272c" />
+            <stop offset="16%" stop-color="#8b9097" />
+            <stop offset="32%" stop-color="#f6f8fa" />
+            <stop offset="50%" stop-color="#6d7279" />
+            <stop offset="68%" stop-color="#2b2e33" />
+            <stop offset="86%" stop-color="#dfe3e8" />
+            <stop offset="100%" stop-color="#3a3d42" />
+          </linearGradient>
+          <linearGradient id="pistonChrome" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2c2f34" />
+            <stop offset="24%" stop-color="#d8dce0" />
+            <stop offset="44%" stop-color="#ffffff" />
+            <stop offset="72%" stop-color="#686d73" />
+            <stop offset="100%" stop-color="#222529" />
+          </linearGradient>
+          <linearGradient id="armChrome" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2a2d32" />
+            <stop offset="28%" stop-color="#fbfcfd" />
+            <stop offset="52%" stop-color="#9ca1a7" />
+            <stop offset="74%" stop-color="#484c52" />
+            <stop offset="100%" stop-color="#dadfe3" />
+          </linearGradient>
+          <linearGradient id="linkBarSteel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#404449" />
+            <stop offset="30%" stop-color="#f2f4f7" />
+            <stop offset="65%" stop-color="#8b9096" />
+            <stop offset="100%" stop-color="#292c30" />
+          </linearGradient>
+          <radialGradient id="boltPin" cx="0.34" cy="0.28" r="0.72">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="42%" stop-color="#c4c8cd" />
+            <stop offset="78%" stop-color="#5d6167" />
+            <stop offset="100%" stop-color="#1e2024" />
+          </radialGradient>
+        </defs>
+
+        <!-- Continuous Vertical Threaded Suspension Shaft (behind glass nav, seated into top housing cap) -->
+        <g id="clawRodGroup">
+          <rect id="clawRodBase" x="117" y="-24" width="6" height="196" fill="url(#steelRod)" stroke="#23262b"
+            stroke-width="0.65" />
+          <rect id="clawRodThreads" x="117" y="-24" width="6" height="196" fill="url(#steelThreadPat)" />
+        </g>
+
+        <!-- Continuous Burnt-Orange Coiled Umbilical Conduit (behind glass nav & yoke, plugs cleanly into bottom yoke port) -->
+        <g id="clawCableGroup" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path id="clawCableShadow" d="M 140 -24 L 140 264 C 140 284 126 284 126 268" stroke="#8b280e"
+            stroke-width="7.4" />
+          <path id="clawCableBody" d="M 140 -24 L 140 264 C 140 284 126 284 126 268" stroke="#E76039"
+            stroke-width="6.0" />
+          <path id="clawCableCoils" d="M 140 -24 L 140 264 C 140 284 126 284 126 268" stroke="#7c2109"
+            stroke-width="6.3" stroke-linecap="butt" stroke-dasharray="1.35 2.05" />
+          <path id="clawCableHi" d="M 139.2 -24 L 139.2 264 C 139.2 282.5 126 282.5 126 268" stroke="#ffb79c"
+            stroke-opacity="0.7" stroke-width="2.1" stroke-linecap="butt" stroke-dasharray="1.15 2.25" />
+        </g>
+
+        <!-- Unified Articulated Mechanical Head Assembly (moves rigidly with rodPx) -->
+        <g id="clawHead" transform="translate(0, 159)">
+<rect id="gripPad" x="12" y="-45" width="216" height="221" fill="transparent"/>
+          <!-- Central Piston Shaft connecting Housing Barrel to Lower Clevis Yoke -->
+          <rect id="clawPiston" x="114.5" y="54" width="11" height="52" fill="url(#pistonChrome)" stroke="#292c30"
+            stroke-width="0.9" />
+
+          <!-- Machined Actuator Cylindrical Housing -->
+          <g id="clawHousing">
+            <rect x="104" y="0" width="32" height="7" rx="1.8" fill="url(#steelHousing)" stroke="#26292e"
+              stroke-width="0.95" />
+            <rect x="106.5" y="7" width="27" height="3.2" fill="#3a3d42" stroke="#222529" stroke-width="0.7" />
+            <rect x="107" y="10" width="26" height="28" rx="1.2" fill="url(#steelHousing)" stroke="#282b30"
+              stroke-width="1.0" />
+            <line x1="107.5" y1="22" x2="132.5" y2="22" stroke="#222529" stroke-width="1.1" opacity="0.75" />
+            <rect x="98" y="8" width="44" height="31" rx="4" fill="url(#barrel)" stroke="#34373f" stroke-width=".7"/>
+<path d="M99 14H141M99 31H141" stroke="#242728" stroke-width="1.5"/>
+<path d="M99 15H141M99 32H141" stroke="#fafaff" opacity=".74"/>
+<rect x="99" y="17" width="42" height="12" fill="#27272b"/>
+<path d="M100 18H140M100 27H140" stroke="#767a81"/>
+<circle r="3.1" cx="120" cy="23" fill="#ff501d" id="led"/><circle r="1.3" cx="119.4" cy="22.2" fill="#ffead4"/>
+<rect x="114" y="-17" width="12" height="17" rx="2" fill="url(#barrel)" stroke="#23262d" stroke-width=".8"/>
+<path d="M114 -13h12m-12 4h12m-12 4h12" stroke="#282829" stroke-width="1.4"/>
+            <rect x="102" y="38" width="36" height="11" rx="2.2" fill="url(#steelHousing)" stroke="#24272c"
+              stroke-width="1.0" />
+            <circle cx="101" cy="45" r="5" fill="url(#steelHousing)" stroke="#26292e" stroke-width="0.9" />
+            <circle cx="139" cy="45" r="5" fill="url(#steelHousing)" stroke="#26292e" stroke-width="0.9" />
+            <!-- Lower Gland Collar -->
+            <rect x="109" y="49" width="22" height="8" rx="1.5" fill="url(#steelHousing)" stroke="#26292e"
+              stroke-width="0.9" />
+            <rect x="112" y="56" width="16" height="3" rx="0.8" fill="#2d3035" />
+          </g>
+
+          <!-- Lower Clevis Yoke Hub (translates vertically along piston axis, seals orange cable port) -->
+          <g id="clawYoke" transform="translate(0, 96)">
+            <rect x="119.5" y="10" width="10" height="7" rx="1.8" fill="#31343a" stroke="#1e2024" stroke-width="0.8" />
+            <rect x="103" y="-8" width="34" height="17" rx="2.6" fill="url(#steelHousing)" stroke="#25282c"
+              stroke-width="1.0" />
+            <rect x="112" y="-10" width="16" height="3.5" rx="1" fill="#4e5258" stroke="#25282c" stroke-width="0.7" />
+          </g>
+
+          <!-- Left & Right Four-Bar Articulated Struts + Curved Chrome Pincers -->
+          <g id="clawLinkage">
+            <g id="strutUpperL" transform="translate(101,45) rotate(140)">
+              <rect x="-2.5" y="-3" width="57" height="8" rx="3" fill="url(#linkBarSteel)" stroke="#25282c"
+                stroke-width="0.9" />
+            </g>
+            <g id="strutUpperR" transform="translate(139,45) rotate(40)">
+              <rect x="-2.5" y="-3" width="57" height="8" rx="3" fill="url(#linkBarSteel)" stroke="#25282c"
+                stroke-width="0.9" />
+            </g>
+            <g id="strutLowerL" transform="translate(108,95.95) rotate(-159.5)">
+              <rect x="-2.5" y="-3" width="55" height="8" rx="3" fill="url(#linkBarSteel)" stroke="#25282c"
+                stroke-width="0.9" />
+            </g>
+            <g id="strutLowerR" transform="translate(132,95.95) rotate(-20.5)">
+              <rect x="-2.5" y="-3" width="55" height="8" rx="3" fill="url(#linkBarSteel)" stroke="#25282c"
+                stroke-width="0.9" />
+            </g>
+
+            <!-- Curved Chrome Pincer Jaws pinned directly at Elbow Hinges (Ex, Ey) -->
+            <g id="pincerL" transform="translate(61.17,78.43) rotate(14)">
+              <path
+                d="M 4 -6 C -20 -5 -42 16 -47 45 C -50 62 -44 80 -35 88 L -27 84 C -35 74 -38 60 -34 45 C -29 20 -14 8 4 6 Z"
+                fill="url(#nickel)" stroke="#303138" stroke-width=".93" stroke-linejoin="round" />
+              <path d="M 0 -1 C -19 2 -35 19 -39 45 C -41 59 -38 73 -31 82" fill="none" stroke="#ffffff"
+                stroke-opacity=".82" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M-4 -4Q-36 4 -44 45Q-48 65 -35 85" fill="none" stroke="#f8fdff" stroke-width="1" opacity=".84"/>
+              <path d="M-42 75l10 -5 9 15-12 6z" stroke="#1d1f24" stroke-width="1" fill="#313138"/>
+              <path d="M-40 76l6 11m-3-12 6 10m-3-11 6 10" stroke="#868893" stroke-width="1.5"/>
+              <path d="M-43 71l10-5 2 5-10 5z" fill="url(#barrel)" stroke="#2c2e34" stroke-width=".6"/>
+            </g>
+            <g id="pincerR" transform="translate(178.83,78.43) rotate(-14)">
+              <g transform="scale(-1,1)">
+                <path
+                  d="M 4 -6 C -20 -5 -42 16 -47 45 C -50 62 -44 80 -35 88 L -27 84 C -35 74 -38 60 -34 45 C -29 20 -14 8 4 6 Z"
+                  fill="url(#nickel)" stroke="#303138" stroke-width=".93" stroke-linejoin="round" />
+                <path d="M 0 -1 C -19 2 -35 19 -39 45 C -41 59 -38 73 -31 82" fill="none" stroke="#ffffff"
+                  stroke-opacity=".82" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M-4 -4Q-36 4 -44 45Q-48 65 -35 85" fill="none" stroke="#f8fdff" stroke-width="1" opacity=".84"/>
+              <path d="M-42 75l10 -5 9 15-12 6z" stroke="#1d1f24" stroke-width="1" fill="#313138"/>
+              <path d="M-40 76l6 11m-3-12 6 10m-3-11 6 10" stroke="#868893" stroke-width="1.5"/>
+              <path d="M-43 71l10-5 2 5-10 5z" fill="url(#barrel)" stroke="#2c2e34" stroke-width=".6"/>
+              </g>
+            </g>
+
+            <!-- Machined Pivot Pins on Every Joint -->
+            <circle id="pinUpperL" cx="101" cy="45" r="3.4" fill="url(#boltPin)" stroke="#23262b" stroke-width="0.8" />
+            <circle id="pinUpperR" cx="139" cy="45" r="3.4" fill="url(#boltPin)" stroke="#23262b" stroke-width="0.8" />
+            <circle id="pinElbowL" cx="61.17" cy="78.43" r="5.85" fill="url(#boltPin)" stroke="#23262b"
+              stroke-width="0.85" />
+            <circle id="pinElbowR" cx="178.83" cy="78.43" r="5.85" fill="url(#boltPin)" stroke="#23262b"
+              stroke-width="0.85" />
+            <circle id="pinYokeL" cx="108" cy="95.95" r="3.1" fill="url(#boltPin)" stroke="#23262b"
+              stroke-width="0.8" />
+            <circle id="pinYokeR" cx="132" cy="95.95" r="3.1" fill="url(#boltPin)" stroke="#23262b"
+              stroke-width="0.8" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <section id="pile" aria-label="Portfolio boxes"></section>
+    <div id="contentLayer"></div>
+  </main>
+  <div id="iceOverlay" role="button" tabindex="0" aria-label="Loading portfolio">
+ <canvas id="waterIceCanvas" aria-hidden="true"></canvas>
+ <span id="fillLevel" aria-hidden="true">0%</span>
+ <div id="tapCue">tap anywhere to break the ice</div>
+</div>
+<button type="button" aria-label="Mute sound" id="sound" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" stroke-linecap="round" fill="none"><path d="M3 9v6h4l5 4V5L7 9z" stroke-linejoin="round"/><path class="on" d="M15.5 8q4 4 0 8M18.5 5q7 7 0 14"/><path class="off" d="M16 10l5 5m0-5-5 5"/></svg></button>
+<div id="mascot-stage" hidden>
+  <div id="friend"><div id="hello">Hello<span>!</span></div></div>
+  <div id="portfolio-note" role="dialog" aria-modal="false" aria-labelledby="welcomeTitle" inert>
+    <div class="note-paper-sheet">
+      <div class="greeting">Hey you! <i></i><i></i></div>
+      <h2 id="welcomeTitle">Welcome to my <em>portfolio</em></h2>
+      <div class="how">How to play</div>
+      <ol>
+        <li>Drag the claw and let it swing.</li>
+        <li>Drop it over a box or tap a box.</li>
+        <li>Explore my work, skills and story.</li>
+        <li>Pull the cord to switch the lights.</li>
+      </ol>
+      <div class="warning">Warning!<br>May contain traces of creativity.</div>
+      <button id="note-start-btn" type="button">Start <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor"><path d="M2 7h9V5H9V3H7V1h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H7v-2h2v-2h2V9H2z"/></svg></button>
+    </div>
+  </div>
+</div>
+<script src="audio.js"></script><script src="bloop.js"></script>
+<script src="machine.js"></script>
+<script src="pass.js"></script>
+<script src="portfolio.js"></script>
+<script src="opening.js"></script>
+<script src="lights.js"></script>
+<script src="controls.js"></script>
+</body>
+
+</html>
