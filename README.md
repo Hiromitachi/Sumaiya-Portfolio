@@ -1,5 +1,5 @@
-#Sumaiya Claw Studio 🕹️
-Seven boxes. One claw. Unlimited tries.
+# Sumaiya Claw Studio 🕹️
+**Seven boxes. One claw. Unlimited tries.**
 
 Hi, I’m Sumaiya Kalim. I build web apps and design interfaces. For my portfolio, I wanted to capture that moment at an arcade when you spot the one prize you really want and start figuring out how to reach it.
 
