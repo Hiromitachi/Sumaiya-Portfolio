@@ -720,6 +720,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         gravity: engine.gravity,
         makeRect(x, y, w, h, opts = {}) {
           const body = M.Bodies.rectangle(x, y, w, h, {
+            ...(opts.radius ? {chamfer:{radius:opts.radius,quality:6}} : {}),
             isStatic: !!opts.isStatic,
             restitution: opts.restitution ?? 0.16,
             friction: opts.friction ?? 0.62,
@@ -947,6 +948,9 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function snapshotBodyPoses() {
+        for(const {body:b} of links) if(b){
+          b._renderPrevX=b.position.x;b._renderPrevY=b.position.y;b._renderPrevAng=b.angle;
+        }
         for (let i = 0; i < boxBodies.length; i++) {
           if (suspended.has(i)) continue;
           const b = boxBodies[i];
@@ -1172,8 +1176,8 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             backend.add(body);
             ballItems.push({ body, r, colorIdx: bs.colorIdx });
           });
+          spawnLinks(true);
           for (let k = 0; k < 28; k++) backend.step(FIXED_DT);
-          moveCV(0);
           syncAllDOM();
           drawBallsCanvas();
           if (onSettlingCb) { const cb = onSettlingCb; onSettlingCb = null; cb(); }
@@ -1239,8 +1243,8 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
               backend.add(b);
             }
           });
+          spawnLinks(true);
           for (let k = 0; k < 28; k++) backend.step(FIXED_DT);
-          moveCV(0);
           syncAllDOM();
           drawBallsCanvas();
           if (onSettlingCb) { const cb = onSettlingCb; onSettlingCb = null; cb(); }
@@ -1293,6 +1297,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         }
 
         const lastSpawnTime = queue.length ? queue[queue.length - 1].time : 0;
+        queue.push({kind:'links',time:lastSpawnTime+55});
         avalancheQueue = queue;
         avalancheActive = true;
         avalancheElapsed = 0;
@@ -1312,6 +1317,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
       function areAllDrained() {
         const { h: sh } = stageBounds();
+        if(links.some(({body:b})=>b && b.position.y<=sh+bodyExtentY(b)+22)) return false;
         for (let i = 0; i < boxBodies.length; i++) {
           if (suspended.has(i)) continue;
           const b = boxBodies[i];
@@ -1329,7 +1335,10 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         draggedBall = null;
         avalancheActive = false;
         avalancheQueue = [];
-        cv.hidden=true;cx=undefined;
+        for(const {body} of links) if(body){
+          backend.wake(body);
+          backend.setVelocity(body,0,5);
+        }
         drainingActive = true;
         drainReported = false;
         drainElapsed = 0;
@@ -1365,6 +1374,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function refillWorld(targetTheme, { reduced = false, onSettling, onSettled } = {}) {
+        clearLinks();
         drainingActive = false;
         drainReported = false;
         onDrainDoneCb = null;
@@ -1386,6 +1396,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function spawnAvalancheItem(entry) {
+        if(entry.kind==='links') return spawnLinks(false);
         const { w: sw } = stageBounds();
         const laneW = sw / Math.max(4, Math.floor(sw / (sw > 900 ? 150 : 88)));
         const randX = (entry.lane + 0.18 + Math.random() * 0.64) * laneW;
@@ -1582,10 +1593,15 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function syncAllDOM(alpha = 1) {
+        for(const {body,el} of links) if(body){
+          const {x,y,angle}=lerpBodyPose(body,alpha);
+          el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) rotate('+angle+'rad)';
+        }
         for (let i = 0; i < boxBodies.length; i++) syncBoxDOM(i, alpha);
       }
 
       function allSleeping() {
+        if(links.some(link=>link.body && !link.body.isSleeping)) return false;
         if (avalancheActive && avalancheQueue.length > 0) return false;
         for (let i = 0; i < boxBodies.length; i++) {
           if (suspended.has(i)) continue;
@@ -1599,34 +1615,31 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         return true;
       }
 
-      // A buoyant prize follows the local pile surface without burying the link.
-      const cv=document.querySelector('#prizeCV');
-      let cx,cy,vx=0,vy=0;
-      function moveCV(dt){
-        if(drainingActive || avalancheQueue.length || !boxBodies.length){
-          cv.hidden=true;cx=undefined;return false;
+      // Link prizes use the same gravity, collision solver and drag controller as boxes.
+      const links = [...document.querySelectorAll('.linkPrize')].map(el=>({el,body:null}));
+      function clearLinks(){
+        for(const link of links){
+          if(link.body) backend.remove(link.body);
+          link.body=null;
+          link.el.hidden=true;
         }
-        const {w,h}=stageBounds(), gx=backend.gravity.x;
-        const tx=Math.max(82,Math.min(w-82,w-84+gx*(w-166)));
-        if(cx===undefined){cx=tx;cy=-44;vx=vy=0}
-        const t=Math.min(.032,dt/1000);
-        vx+=(92*(tx-cx)-17*vx)*t;
-        cx=Math.max(80,Math.min(w-80,cx+vx*t));
-        let surface=h*.77;
-        for(const {body:b,r} of ballItems)
-          if(b && b.position.y>h*.36 && Math.abs(b.position.x-cx)<70+r)
-            surface=Math.min(surface,b.position.y-r);
-        boxBodies.forEach((b,i)=>{
-          if(b&&!suspended.has(i)&&b.position.y>h*.36&&Math.abs(b.position.x-cx)<73+(b.w||bodySize.W)*.55)
-            surface=Math.min(surface,b.position.y-bodyExtentY(b)-9);
+      }
+      function spawnLinks(reduced){
+        clearLinks();
+        const {w,h}=stageBounds();
+        links.forEach((link,i)=>{
+          link.el.hidden=false;
+          const width=link.el.offsetWidth,height=link.el.offsetHeight;
+          const left=Math.max(width/2+8,w*.2);
+          const b=backend.makeRect(i?w-left:left,reduced?h*.43:-height,width,height,{
+            radius:height*.46,angle:i ? .14 : -.14,density:.00145,
+            restitution:.38,friction:.3,frictionAir:.014
+          });
+          b._enteredStage=reduced;
+          link.body=b;
+          backend.add(b);
+          if(!reduced) backend.setVelocity(b,i?-.65:.65,8);
         });
-        const ty=Math.max(h*.42,surface-26);
-        vy+=Math.min(2450,132*(ty-cy)-16*vy)*t;
-        cy+=vy*t;
-        if(prefersReduced){cx=tx;cy=ty;vx=vy=0}
-        cv.hidden=false;
-        cv.style.transform='translate3d('+cx+'px,'+cy+'px,0) translate(-50%,-50%) rotate('+(7+Math.max(-15,Math.min(10,vx*.025)))+'deg)';
-        return Math.abs(cx-tx)+Math.abs(cy-ty)+Math.abs(vx)+Math.abs(vy)>1;
       }
 
       function tick(now) {
@@ -1680,6 +1693,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             if (!suspended.has(i)) clampBodyInsideStage(boxBodies[i]);
           }
           for (let i = 0; i < ballItems.length; i++) clampBodyInsideStage(ballItems[i].body);
+          for(const {body} of links) if(body) clampBodyInsideStage(body);
           accumulator -= FIXED_DT;
           substeps++;
           stepped = true;
@@ -1699,7 +1713,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         pileAtRest = sleepingNow;
         const swingActive = swingCtrl ? swingCtrl.step(frameDt / 1000) : false;
 
-        const keepRunning = moveCV(frameDt) || drainingActive || avalancheActive || !sleepingNow || swingActive || draggedIndex !== null || draggedBall !== null || (keyCtrl && keyCtrl.isActive());
+        const keepRunning = drainingActive || avalancheActive || !sleepingNow || swingActive || draggedIndex !== null || draggedBall !== null || (keyCtrl && keyCtrl.isActive());
         if (keepRunning) {
           rafId = requestAnimationFrame(tick);
         } else {
@@ -1717,6 +1731,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function wakeAllBodies() {
+        for (const {body} of links) if(body) backend.wake(body);
         for (let i = 0; i < boxBodies.length; i++) {
           if (!suspended.has(i) && !stabilized.has(i)) backend.wake(boxBodies[i]);
         }
@@ -1862,7 +1877,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         const sx=lastView.w/before.w, sy=lastView.h/before.h;
         const waiting=new Set(avalancheQueue.filter(e=>e.kind==='interactive').map(e=>e.idx));
         if(boxBodies.length&&!drainingActive){
-          for(const b of [...boxBodies,...ballItems.map(i=>i.body)]){
+          for(const b of [...boxBodies,...ballItems.map(i=>i.body),...links.map(i=>i.body).filter(Boolean)]){
             if(b._enteredStage && !b.isStatic){
               backend.setPose(b,b.position.x*sx,b.position.y*sy,b.angle);
               b._renderPrevX=b.position.x;b._renderPrevY=b.position.y
@@ -1937,6 +1952,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       });
 
       return {
+        linkBody: el=>links.find(link=>link.el===el)?.body,
         engineName: backend.name,
         backend,
         get bodies() { return boxBodies; },
@@ -2385,16 +2401,18 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         const target = e.target;
         const hasClosest = target && typeof target.closest === 'function';
-        const boxEl = hasClosest ? target.closest('.box') : null;
+        const prize=hasClosest && target.closest('.linkPrize');
+        const boxEl = hasClosest ? target.closest('.box,.linkPrize a') : null;
 
         if (boxEl) {
-          const i = Number(boxEl.dataset.index);
-          if (!Number.isInteger(i) || physics.isSuspended(i) || physics.isStabilized(i)) return;
+          const i = prize ? prize.id : Number(boxEl.dataset.index);
+          if (!prize && (!Number.isInteger(i) || physics.isSuspended(i) || physics.isStabilized(i))) return;
           const pt = stagePoint(e.clientX, e.clientY);
-          const body = physics.bodies[i];
+          const body = prize ? physics.linkBody(prize) : physics.bodies[i];
+          if(!body) return;
           if(e.isTrusted&&boxEl.setPointerCapture)boxEl.setPointerCapture(e.pointerId);
           active = {
-            kind: 'box',
+            kind: 'box', prize,
             index: i,
             boxEl,
             body,
@@ -2518,7 +2536,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           cur.boxEl.classList.remove('dragging-box');
           if (cur.moved) {
             suppressClick = { index: cur.index, until: performance.now() + 220 };
-            const b = physics.bodies[cur.index];
+            const b = cur.prize ? cur.body : physics.bodies[cur.index];
             if (b && !physics.isSuspended(cur.index) && !physics.isStabilized(cur.index)) {
               const v = computeThrowVelocity(cur.samples, 16);
               physics.backend.setVelocity(b, v.vx, v.vy);
@@ -2549,7 +2567,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       function stepDrag() {
         if (!active || !active.moved) return;
         if (active.kind === 'box') {
-          const b = physics.bodies[active.index];
+          const b = active.prize ? active.body : physics.bodies[active.index];
           if (!b || physics.isSuspended(active.index) || physics.isStabilized(active.index)) return;
           const desiredX = active.targetX - active.grabOffsetX * 0.4;
           const desiredY = active.targetY - active.grabOffsetY * 0.4;
@@ -2583,6 +2601,19 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         return false;
       }
 
+      for(const anchor of document.querySelectorAll('.linkPrize a')){
+        anchor.draggable=false;
+        let dragged=false;
+        anchor.addEventListener('pointerdown',e=>{
+          dragged=false;
+          onPointerDown(e);
+        });
+        anchor.addEventListener('pointerup',()=>{dragged=!!active?.moved});
+        anchor.addEventListener('click',e=>{
+          if(e.detail && (dragged || isWorldTransitioning())) e.preventDefault();
+          e.stopPropagation();
+        });
+      }
       pile.addEventListener('pointerdown', onPointerDown);
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('pointerup', finishDrag);
