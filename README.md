@@ -5,22 +5,31 @@ Hi, I’m Sumaiya Kalim. I build web apps and design interfaces. For my portfoli
 
 Here, every prize opens a different part of my story. And if you’re here to see my work between meetings, you can jump straight to Projects from the menu.
 
-A silver claw hangs above seven labeled portfolio boxes nestled in a pile of colorful balls.
-Your first turn
+[Play the arcade](https://hiromitachi.github.io/Sumaiya-Portfolio/) · [Simple view](https://myportfolio-sumaiya.netlify.app/) · [Download résumé](https://hiromitachi.github.io/Sumaiya-Portfolio/Sumaiya-Kalim-Resume.pdf)
+
+## Your first turn
+
+Choose **Skip intro** to go straight to the claw, or play the full sequence.
+
 1. Break the ice. Watch the water rise and freeze, then tap anywhere to shatter it.
 2. Meet Bloop. My little red guide has a note for you. Press Start and watch the prizes tumble in.
 3. Pick a box. Drag the claw toward a prize, tap a box, or use the navigation bar.
-A few things worth trying
+
+## A few things worth trying
+
 - About Me — Tap my avatar, pull the lanyard, then flip the ID card. Turn up the sound for the keychains.
 - Skills — Give the sticker pack a shake. Pick a sticker to see how I use that tool.
 - Projects — Explore nine projects, including guided speech exercises and an AI interview coach.
 - After dark — Pull the cord in the top-right corner to switch the lights off.
 The My Design box is still a work in progress. I’m putting the collection together.
-Behind the glass
+
+## Behind the glass
+
 I used JavaScript, HTML and CSS for the interface, Matter.js for the falling prizes, and Three.js for the 3D characters. The Canvas API draws the ice fractures from the spot you tap. The Web Audio API generates the sound effects in your browser.
 
 You can use Tab to move between controls, Enter or Space to activate buttons, and Escape to close a section. The site respects your device’s reduced-motion setting.
-Open public/index.html for a standalone copy. Edit the source files at the top level. Run `python3 build.py` after any change. The build writes public/index.html and deploy/policy.conf together. They must be released together without CDN rewriting or HTML minification. Serve only public/ on the web. The source index.html is for editing.
+
+Keep both files in `public/` together so the résumé download works. Replace `Sumaiya-Kalim-Resume.pdf` at the project root when updating the résumé. Edit the source files at the top level. Run `python3 build.py` after any change. The build writes public/index.html and deploy/policy.conf together. They must be released together without CDN rewriting or HTML minification. Serve only public/ on the web. The source index.html is for editing.
 
 To test locally, run `python3 -m http.server 5050 --bind 127.0.0.1 --directory public` and open http://localhost:5050/. This development server does not enforce the production header, traffic or log policy.
 

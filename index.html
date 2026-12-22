@@ -22,6 +22,7 @@
 </head>
 
 <body>
+<button id="skip" type="button" aria-label="Skip intro">skip</button>
   <header class="site-header">
 <button id="helper" type="button" aria-label="Ask Bloop for a tip"><img alt="" src="still.png"><span id="hint" role="status"></span></button>
     <a href="#" class="logo" id="logoPick" aria-label="Return to the claw machine"><span>sumaiya</span><span>.</span></a>
@@ -34,11 +35,13 @@
         <button data-nav="4">contact</button>
         <button data-nav="3">skills</button>
         <button data-nav="5">my design</button>
+        <a class="classic" href="https://myportfolio-sumaiya.netlify.app/">Simple view ↗</a>
       </div>
     </nav>
   </header>
 
   <main id="stage" class="noise">
+    <div id="prizeCV" hidden><!--resume--></div>
     <div class="choose" aria-hidden="true"><span>Pick</span><em>a box</em></div>
 <div id="darkLayer" aria-hidden="true"></div>
     <button id="chainWrap" type="button" aria-label="Pull cord to switch lights off" aria-pressed="false">

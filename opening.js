@@ -1,32 +1,37 @@
 const welcomeSeqCtrl=(()=>{
  const wrap=document.querySelector('#mascot-stage'),note=document.querySelector('#portfolio-note'),btn=document.querySelector('#note-start-btn');
- let state='WAITING';
+ let state='WAITING',friend,skipped=false;
  async function begin(){
    if(state!=='WAITING')return;
+   if (navigator.maxTouchPoints && !prefersReduced) note.querySelector('li:nth-child(3)').textContent='Tilt your phone to move the prizes.';
+   else if (!navigator.maxTouchPoints) note.querySelector('li:nth-child(3)').textContent='Use the arrow keys to tilt the pile.';
    wrap.hidden=false;state='HELLO';
    if(!prefersReduced){
-     friend.enter();sfx('jump');
-     await wait(545);sfx('hi');
-     await wait(1125);state='PRESENTING';note.classList.add('arc');
-     await wait(405);sfx('whoosh');
-     await wait(282);sfx('slam');wrap.classList.add('hit');
-     await wait(155);friend.exit();
-     await wait(410)
+     friend=createBloop();friend.enter();sfx('jump');
+     await wait(545);if(skipped)return;sfx('hi');
+     await wait(1125);if(skipped)return;state='PRESENTING';note.classList.add('arc');
+     await wait(405);if(skipped)return;sfx('whoosh');
+     await wait(282);if(skipped)return;sfx('slam');wrap.classList.add('hit');
+     await wait(155);if(skipped)return;friend.exit();
+     await wait(410);if(skipped)return;
    }else{document.querySelector('#friend').hidden=true;note.classList.add('instant')}
    state='NOTE_VISIBLE';note.inert=false;btn.focus({preventScroll:true});
  }
- async function start(){
-   if(state!=='NOTE_VISIBLE')return;
+ async function start(skip=false){
+   if(skip){skipped=true;waterIceCtrl.stop()}else if(state!=='NOTE_VISIBLE')return;
+   document.querySelector('#skip').remove();
+
    state='EXITING';sfx('click');note.inert=true;
-   motionCtrl.activateOnReady();
-   note.classList.add('peel');await wait(435);
-   wrap.hidden=true;friend.finish();
+   // Request access directly from the Start tap, before any animation awaits.
+   motionCtrl.activateFromGesture();
+   if(!skip){note.classList.add('peel');await wait(435)}
+   wrap.hidden=true;friend?.finish();
    document.body.classList.add('stage-live');state='DROPPING';sfx('drop');
    physics.startAvalanche(prefersReduced,{onSettling:()=>{state='SETTLING'},onSettled:()=>{
-     entered=true;state='GAME_READY';document.querySelector('[data-nav]')?.focus({preventScroll:true});centerClawIdle(true);showHint(0);
+     entered=true;motionCtrl.startPlay();state='GAME_READY';document.querySelector('[data-nav]')?.focus({preventScroll:true});centerClawIdle(true);showHint(0);
    }});
  }
- return {begin,start,init(){btn.onclick=start},get state(){return state}}
+ return {begin,start,init(){btn.onclick=()=>start();document.querySelector("#skip").onclick=()=>start(true)},get state(){return state}}
 })();
 function setupWelcome(){welcomeSeqCtrl.init()}
     const waterIceCtrl=(()=>{
@@ -559,7 +564,11 @@ function setupWelcome(){welcomeSeqCtrl.init()}
         Promise.race([Promise.allSettled([document.fonts.load('90px Titan'),document.fonts.load('italic 80px "Instrument Serif"'),document.fonts.load('700 80px Inter'),document.fonts.load('500 20px "Pixelify Sans"')]),new Promise(r=>setTimeout(r,4200))]).then(()=>{ready=true;precompute()});
         raf=requestAnimationFrame(loop)
       }
-      return {init,breakAt,get state(){return {phase,progress}}}
+      function stop(){
+        phase='done';cancelAnimationFrame(raf);removeEventListener('resize',resize);
+        worker?.terminate();worker=prepared=snapshot=crackData=null;discard();canvas.width=1;iceOverlay.remove()
+      }
+      return {init,breakAt,stop,get state(){return {phase,progress}}}
     })();
 
     function shatterIce(x, y) {

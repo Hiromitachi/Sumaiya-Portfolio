@@ -16,13 +16,15 @@ with tempfile.TemporaryDirectory() as name:
   c.request('GET','/?privacycheck');r=c.getresponse()
   assert r.status==308 and r.getheader('Location')=='https://localhost:9443/';c.close()
   c=http.client.HTTPSConnection('localhost',9443,timeout=4,context=ssl.create_default_context(cafile=d/'fullchain.pem'))
-  for method,url,status in [('GET','/?privacycheck',200),('HEAD','/index.html',200),('POST','/',405),('GET','/build.py',404),('GET','/deploy/policy.conf',404),('GET','/missing',404)]:
+  for method,url,status in [('GET','/Sumaiya-Kalim-Resume.pdf',200),('POST','/Sumaiya-Kalim-Resume.pdf',405),('GET','/?privacycheck',200),('HEAD','/index.html',200),('POST','/',405),('GET','/build.py',404),('GET','/deploy/policy.conf',404),('GET','/missing',404)]:
    c.request(method,url,headers={'Origin':'https://example.org'});r=c.getresponse();data=r.read()
    print(method,url,r.status)
    assert r.status==status and not r.getheader('Access-Control-Allow-Origin')
    assert r.getheader('X-Frame-Options')=='DENY' and r.getheader('Strict-Transport-Security') and r.getheader('X-Content-Type-Options')=='nosniff'
    assert "frame-ancestors 'none'" in r.getheader('Content-Security-Policy')
-   if method=='GET' and status==200:assert data==(root/'public/index.html').read_bytes()
+   if method=='GET' and url.endswith('.pdf'):
+    assert r.getheader('Content-Type')=='application/pdf' and data==(root/url[1:]).read_bytes()
+   elif method=='GET' and status==200:assert data==(root/'public/index.html').read_bytes()
   for i in range(25):
    c.request('HEAD','/');r=c.getresponse();r.read()
    if r.status==429:break

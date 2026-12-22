@@ -1,3 +1,4 @@
+const profileImage='portrait.png';
 function renderPortfolio() {
       return `
   <div class="contentBase active portfolioContent">
@@ -12,7 +13,7 @@ function renderPortfolio() {
             <div class="pass frontPass">
              <div class="passHead"><span>✳︎ &nbsp; CREATIVE LICENSE</span><span>NO. 0026</span></div>
              <div class="passGrid">
-              <div class="photoTile"><img src="portrait.png" draggable="false" alt="Sumaiya in a white jacket surrounded by colorful doodles"><i>SK</i></div>
+              <div class="photoTile"><img src="${profileImage}" draggable="false" alt="Sumaiya in a white jacket surrounded by colorful doodles"><i>SK</i></div>
               <div class="passData"><h2>Sumaiya Kalim</h2>
               <div>Software &amp; Design</div>
               <dl><dt>DEGREE</dt><dd>B.Tech · CS &amp; IT</dd><dt>CLASS</dt><dd>2026</dd><dt>CGPA</dt><dd>8.94 / 10</dd></dl></div>
@@ -102,7 +103,7 @@ function renderPortfolio() {
             </div>
           </div>
         </div>
-        <div class="rule"></div><button class="projectJump" data-project-jump>Explore my projects ↗</button>
+        <div class="rule"></div><!--resume--><button class="projectJump" data-project-jump>Explore my projects ↗</button>
       </div>
     </div>
   </div>`;
@@ -199,7 +200,7 @@ function renderPortfolio() {
     <div class="sub">I’m open to software and design roles, freelance projects and collaborations.</div>
     <div class="rule"></div>
     <p class="tiny">Have a project in mind? Tell me what you’re building.</p>
-    <div class="contactLinks">
+    <div class="contactLinks"><!--resume-->
       <div class="email-actions"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=sumaiyakalim18%40gmail.com" target="_blank" rel="noopener noreferrer">sumaiyakalim18@gmail.com ↗</a><button type="button" id="copyEmail" aria-label="Copy email address" title="Copy email address"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy</span></button></div><span id="copyStatus" role="status" class="copy-status"></span>
       <a href="https://github.com/Hiromitachi" target="_blank" rel="noopener noreferrer">GitHub / Hiromitachi ↗</a>
       <a href="https://www.linkedin.com/in/sumaiya-kalim-7ab784268/" target="_blank" rel="noopener noreferrer">LinkedIn / Sumaiya Kalim ↗</a>
@@ -245,7 +246,7 @@ function renderPortfolio() {
         return u.protocol==='https:' && !u.username && !u.password && !u.port && projectHosts.has(u.hostname) ? htmlText(u.href) : '';
       }catch{return ''}
     }
-    function renderProjects() { return `<div class="contentBase active"><div class="reveal timelineWrap show"><div class="paper timelinePaper projectsPaper"><div class="kicker">07 / Projects</div><div class="headline">Things I've <em>built.</em></div><div class="sub">Software projects · ${workProjects.length} featured works</div><div class="workList">${workProjects.map(([name, date, desc, tags], i) => { const item=Object.hasOwn(projectLinks,name)?projectLinks[name]:{};const links={repo:projectURL(item.repo),demo:projectURL(item.demo)}; return `<article class="workItem"><div class="workHead"><strong>${String(i + 1).padStart(2, '0')} / ${htmlText(name)}</strong>${date ? `<span class="when">${htmlText(date)}</span>` : ''}</div><p class="tiny">${htmlText(desc)}</p><div class="tagList">${tags.split('·').map(t => `<span>${htmlText(t.trim())}</span>`).join('')}</div><div class="projectLinks">${links.repo ? `<a href="${links.repo}" target="_blank" rel="noopener noreferrer">Source code ↗</a>` : ''}${links.demo ? `<a href="${links.demo}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>` : ''}${!links.repo && !links.demo ? '<small>Demo currently unavailable</small>' : ''}</div></article>` }).join('')}</div><a class="projectJump" href="https://github.com/Hiromitachi" target="_blank" rel="noopener noreferrer">Browse my GitHub profile ↗</a></div></div></div>`; }
+    function renderProjects() { return `<div class="contentBase active"><div class="reveal timelineWrap show"><div class="paper timelinePaper projectsPaper"><div class="kicker">07 / Projects</div><div class="headline">Things I've <em>built.</em></div><div class="sub">Software projects · ${workProjects.length} featured works</div><div class="workList">${workProjects.map(([name, date, desc, tags], i) => { const item=Object.hasOwn(projectLinks,name)?projectLinks[name]:{};const links={repo:projectURL(item.repo),demo:projectURL(item.demo)}; return `<article class="workItem">${projectArt(i)}<div class="workHead"><strong>${String(i + 1).padStart(2, '0')} / ${htmlText(name)}</strong>${date ? `<span class="when">${htmlText(date)}</span>` : ''}</div><p class="tiny">${htmlText(desc)}</p><div class="tagList">${tags.split('·').map(t => `<span>${htmlText(t.trim())}</span>`).join('')}</div><div class="projectLinks">${links.repo ? `<a href="${links.repo}" target="_blank" rel="noopener noreferrer">Source code ↗</a>` : ''}${links.demo ? `<a href="${links.demo}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>` : ''}${!links.repo && !links.demo ? '<small>Demo currently unavailable</small>' : ''}</div></article>` }).join('')}</div><a class="projectJump" href="https://github.com/Hiromitachi" target="_blank" rel="noopener noreferrer">Browse my GitHub profile ↗</a></div></div></div>`; }
     function renderDesign(){return `<div class="contentBase active"><div class="reveal contactWrap designNote show">
       <article class="pending">
         <small>06 / My Design</small>
@@ -421,3 +422,19 @@ function renderPortfolio() {
       logoPick.addEventListener('click', e => { e.preventDefault(); dismiss(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
     }
+
+// Small vector covers remain crisp at card size, without external image requests.
+function projectArt(i){
+ const [paper,ink,path]=[
+ ['#d2e3ff','#21467f','M10 22L40 9L70 22L40 35Z M21 28V43Q40 55 59 43V28 M69 23V43'],
+ ['#f8d9ce','#953c31','M23 9H59V51H23Q17 51 17 46V15Q17 9 23 9M18 45H59M26 10V44M34 21H50M34 28H46'],
+ ['#e3dbff','#533893','M10 12H70V49H10ZM10 21H70M18 16H19M26 16H27M33 28L25 35L33 42M47 28L55 35L47 42'],
+ ['#213936','#aeefc5','M12 10H68V50H12ZM21 22L31 30L21 38M39 39H54'],
+ ['#ffe298','#744322','M40 7A23 23 0 1 1 39.9 7M31 24C31 13 52 14 48 25Q47 28 40 32V35M40 42V43'],
+ ['#ffb891','#762e22','M15 9H23L30 38H58L65 18H26M36 46A3 3 0 1 1 35.9 46M55 46A3 3 0 1 1 54.9 46M39 12V27M48 12V27'],
+ ['#bae7df','#185956','M12 50H68M17 49V24H30V49M30 49V14H50V49M50 24H63V49M40 14V5H51L48 9H40M37 49V36H43V49M40 21A4 4 0 1 1 39.9 21'],
+ ['#f9d3e5','#852956','M10 27V33M20 19V41M30 10V50M40 22V38M50 14V46M60 21V39M70 27V33'],
+ ['#d8e3fa','#354581','M14 48V34H23V48ZM35 48V25H44V48ZM56 48V17H65V48ZM13 24L32 15L42 17L61 5M52 5H61V12']
+ ][i];
+ return `<svg class="coverArt" aria-hidden="true" viewBox="0 0 128 76" style="background:${paper};color:${ink}"><circle cx="64" cy="38" r="33" fill="white" opacity=".24"/><path transform="translate(24 8) rotate(-7 40 30)" d="${path}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+}

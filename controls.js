@@ -1,4 +1,4 @@
-const hints=['Drag the claw or tap a box.','Give the balls a toss!','Pull the cord to change the lighting.','Use the menu to open any box.'];
+const hints=['Drag the claw or tap a box.','Give the balls a toss!','Pull the cord to change the lighting.','Use the menu to open any box.','Tap Sumaiya in About Me to see her ID.','Try moving the sticker pack in Skills.'];
     const helper=document.getElementById('helper'), hint=document.getElementById('hint');
     let hintIndex=0,hintTimer;
     function showHint(i){
@@ -59,6 +59,31 @@ const hints=['Drag the claw or tap a box.','Give the balls a toss!','Pull the co
     for(let event of ['pointerup','pointercancel','lostpointercapture'])liftPad.addEventListener(event,endPull);
     liftPad.addEventListener('click',e=>e.stopPropagation());
 
+    if(simpleView) renderSimple(); else {
     buildBoxes(); physics.init(); centerClawIdle(true); setupNav(); setupIce(); setupWelcome(); setupChain();
     stage.addEventListener('click', closeOnBackground);
     window.addEventListener('resize', onResize);
+    }
+
+function renderSimple(){
+  document.title='Sumaiya Kalim — Software & Design';
+  const rows=(items)=>items.map(([role,place,date,detail,impact])=>
+    `<article><h3>${htmlText(role)}</h3><p>${htmlText(place)} · ${htmlText(date)}</p>
+     <p>${htmlText(detail)} ${impact&&/^\d+\+/.test(impact)?'<strong>'+htmlText(impact)+'</strong>':''}</p></article>`).join('');
+  const projects=document.createElement('template');
+  projects.innerHTML=renderProjects();
+  document.documentElement.classList.add('plain');
+  document.body.innerHTML=`<main id="reader">
+    <nav aria-label="Portfolio"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#contact">Contact</a><a href="./index.html">Play arcade ↗</a></nav>
+    <header><img src="${profileImage}" alt="Sumaiya Kalim"><div>
+      <span>SOFTWARE &amp; DESIGN</span><h1>Hi, I’m <em>Sumaiya.</em></h1>
+      <p>I build web apps and design interfaces. My work ranges from guided speech exercises to tools that help people prepare for interviews.</p>
+      <!--resume--><a href="#contact">Get in touch ↓</a></div></header>
+    <h2 id="projects">Selected projects</h2><div class="catalog">${projects.content.querySelector('.workList').innerHTML}</div>
+    <h2 id="experience">Experience &amp; activities</h2>${rows(expItems)}
+    <h2 id="skills">Skills</h2><p>${Object.values(skills).map(s=>htmlText(s.name)).join(' · ')}</p>
+    <h2 id="education">Education</h2>${rows(eduItems)}
+    <h2>My design</h2><p>I’m putting my design collection together. Check back soon.</p>
+    <h2 id="contact">Let’s connect</h2><footer><a href="mailto:sumaiyakalim18@gmail.com">sumaiyakalim18@gmail.com</a>
+    <a href="https://github.com/Hiromitachi">GitHub ↗</a><a href="https://www.linkedin.com/in/sumaiya-kalim-7ab784268/">LinkedIn ↗</a></footer></main>`;
+}

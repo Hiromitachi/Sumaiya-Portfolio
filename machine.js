@@ -3,6 +3,7 @@ function htmlText(value) {
   const escapes={'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
   return String(value).replace(/[&<>"']/g, ch=>escapes[ch]);
 }
+const simpleView = new URLSearchParams(location.search).get('view')==='simple';
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReduced = reducedMotionQuery.matches;
     const stage = document.getElementById('stage');
@@ -66,7 +67,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       [
         "Journal Web App",
         "Jun 2025 – Jul 2025",
-        "A journaling app for writing, editing and organizing daily entries.",
+        "Write, revisit, edit and delete daily entries. The Express API supports all four CRUD operations on journal entries in MongoDB.",
         "Express.js · Node.js · MongoDB · CRUD"
       ],
       [
@@ -78,7 +79,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       [
         "Linux System Maintenance Suite",
         "Nov 2025",
-        "Bash automation toolkit for Linux system updates, backup management, log monitoring and menu-driven maintenance operations.",
+        "Automated 3 routine tasks from one Bash menu. It runs system updates, manages backups and monitors logs.",
         "Bash · Linux · Automation"
       ],
       [
@@ -96,7 +97,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       [
         "Campus Connect",
         "Jan 2025 – Mar 2025",
-        "A centralized campus information system that automates notices, enables resource sharing and offers a modern, accessible UI. Developed in a four-member team.",
+        "Our team of 4 built a resource guide covering campus locations, notices, study materials and student utilities. I implemented React components, routing and dark mode.",
         "React.js · Routing · JSON · Dark Mode"
       ],
       [
@@ -108,7 +109,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       [
         "AI-Based Voice-Enabled Skill Gap Analyzer",
         "Apr 2026 – Jun 2026",
-        "Full-stack AI mock-interview platform using speech-to-text, semantic similarity scoring and real-time analytics to evaluate technical answers, identify skill gaps and generate personalized learning roadmaps.",
+        "Built a voice interview platform with 3 services. A React client and Express API send answers to FastAPI, where Sentence Transformers and cosine similarity help generate feedback and a personal learning roadmap.",
         "React · Node.js · FastAPI · Python · NLP · AI"
       ]
     ];
@@ -707,8 +708,8 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       const M = window.Matter;
       const engine = M.Engine.create({
         enableSleeping: true,
-        positionIterations: 10,
-        velocityIterations: 8
+        positionIterations: 7,
+        velocityIterations: 5
       });
       engine.gravity.x = 0;
       engine.gravity.y = 1;
@@ -818,6 +819,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       let rafId = null;
       let lastTime = 0;
       let accumulator = 0;
+      let pileAtRest = false;
       const FIXED_DT = 1000 / 60;
       const MAX_SPEED = 24;
       const MAX_ANG_SPEED = 0.26;
@@ -890,6 +892,12 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           ctx.beginPath();ctx.ellipse(cx-20,cy-30,12,4,-.52,0,Math.PI*2);ctx.fill();
           ctx.fillStyle="rgba(255,255,255,.26)";ctx.fillRect(cx-5,cy-37,5,6);
           ctx.beginPath();ctx.arc(cx,cy,r-5,.12,2.17);ctx.strokeStyle=isDark?"#9acaff66":"#fff4d955";ctx.lineWidth=2.6;ctx.stroke();ctx.restore();
+          // Bake the small highlight once instead of stroking every ball every frame.
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * .56, -.45, .45);
+          ctx.strokeStyle = p.sheen;
+          ctx.lineWidth = r * .055;
+          ctx.stroke();
           // Delicate limb darkening
           ctx.strokeStyle = isDark ? 'rgba(0, 0, 0, .24)' : 'rgba(20, 14, 10, .10)';
           ctx.lineWidth = 1.2;
@@ -921,7 +929,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           ballsCtx = ballsCanvas.getContext && ballsCanvas.getContext('2d');
         }
         const { w, h } = stageBounds();
-        canvasDpr = Math.min(2, window.devicePixelRatio || 1);
+        canvasDpr = Math.min(isMobile() ? 1.25 : 2, window.devicePixelRatio || 1, Math.sqrt(1800000 / (w * h)));
         ballsCanvas.width = Math.round(w * canvasDpr);
         ballsCanvas.height = Math.round(h * canvasDpr);
       }
@@ -966,17 +974,6 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           const sprite = sprites[item.colorIdx % sprites.length];
           const sizePx = r * 2.46;
           ballsCtx.drawImage(sprite, x - sizePx * (62 / 128), y - sizePx * (58 / 128), sizePx, sizePx);
-          // Micro molded seam hint rotating with roll angle
-          const pal = BALL_PALETTE[item.colorIdx % BALL_PALETTE.length];
-          ballsCtx.save();
-          ballsCtx.translate(x, y);
-          ballsCtx.rotate(pose.angle);
-          ballsCtx.strokeStyle = pal.sheen;
-          ballsCtx.lineWidth = Math.max(0.7, r * 0.055);
-          ballsCtx.beginPath();
-          ballsCtx.arc(0, 0, r * 0.56, -0.45, 0.45);
-          ballsCtx.stroke();
-          ballsCtx.restore();
         }
       }
 
@@ -1098,7 +1095,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             angle: s.angle,
             density: 0.00185 + (i % 3) * 0.00016,
             restitution: 0.16,
-            friction: 0.44,
+            friction: 0.32,
             frictionStatic: 0.48,
             frictionAir: 0.016
           });
@@ -1133,7 +1130,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           area7 += bs.W * bs.H;
         }
         const avgR = mobileScreen
-          ? Math.max(11.0, Math.min(14.2, Math.min(sw, sh) * 0.0335))
+          ? Math.max(11.5, Math.min(15.5, Math.min(sw, sh) * 0.036))
           : Math.max(14.8, Math.min(18.2, Math.min(sw, sh) * 0.0235));
         // Rigid 2D bodies occupy extra void volume (~1.20x for tilted boxes, ~0.62-0.67 packing fraction for spheres)
         const halfScreenArea = areaStage * (isPortrait ? 0.46 : 0.48);
@@ -1143,7 +1140,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         const packedSphereArea = ballZoneArea * packFactor;
         const rawBallCount = Math.round(packedSphereArea / (Math.PI * avgR * avgR));
         const ballCount = mobileScreen
-          ? Math.max(48, Math.min(140, rawBallCount))
+          ? Math.max(48, Math.min(122, rawBallCount))
           : Math.max(120, Math.min(265, rawBallCount));
 
         const ballSpecs = [];
@@ -1170,12 +1167,13 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             const r = bs.r;
             const bx = Math.max(r + 8, Math.min(sw - r - 8, ((k + 0.5) / ballSpecs.length) * (sw - 20) + 10));
             const by = Math.max(sh * 0.52 + r, sh * (0.54 + ((k * 37) % 42) / 100));
-            const body = backend.makeCircle(bx, by, r, { restitution: 0.72, friction: 0.22, frictionAir: 0.01 });
+            const body = backend.makeCircle(bx, by, r, { restitution: 0.72, friction: 0.14, frictionAir: 0.01 });
             body._enteredStage = true;
             backend.add(body);
             ballItems.push({ body, r, colorIdx: bs.colorIdx });
           });
           for (let k = 0; k < 28; k++) backend.step(FIXED_DT);
+          moveCV(0);
           syncAllDOM();
           drawBallsCanvas();
           if (onSettlingCb) { const cb = onSettlingCb; onSettlingCb = null; cb(); }
@@ -1242,6 +1240,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             }
           });
           for (let k = 0; k < 28; k++) backend.step(FIXED_DT);
+          moveCV(0);
           syncAllDOM();
           drawBallsCanvas();
           if (onSettlingCb) { const cb = onSettlingCb; onSettlingCb = null; cb(); }
@@ -1264,7 +1263,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           interactiveSet.set(slot, { boxIdx, xFrac: colFracs[k % colFracs.length], lane: k % lanes });
         });
 
-        const staggerMs = Math.min(14,1110/totalItems);
+        const staggerMs = Math.min(13,930/totalItems);
         let bPtr = 0;
         for (let stepIdx = 0; stepIdx < totalItems; stepIdx++) {
           const tMs = stepIdx * staggerMs;
@@ -1297,8 +1296,8 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         avalancheQueue = queue;
         avalancheActive = true;
         avalancheElapsed = 0;
-        avalancheCloseAt = Math.max(1450, lastSpawnTime + 550);
-        avalancheDoneAt = avalancheCloseAt + 200;
+        avalancheCloseAt = Math.max(1280, lastSpawnTime + 500);
+        avalancheDoneAt = avalancheCloseAt + 110;
         syncAllDOM();
         drawBallsCanvas();
         wakeSimulation();
@@ -1330,6 +1329,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         draggedBall = null;
         avalancheActive = false;
         avalancheQueue = [];
+        cv.hidden=true;cx=undefined;
         drainingActive = true;
         drainReported = false;
         drainElapsed = 0;
@@ -1387,13 +1387,12 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
       function spawnAvalancheItem(entry) {
         const { w: sw } = stageBounds();
-        const base = boxDimensions();
         const laneW = sw / Math.max(4, Math.floor(sw / (sw > 900 ? 150 : 88)));
         const randX = (entry.lane + 0.18 + Math.random() * 0.64) * laneW;
 
         if (entry.kind === 'interactive') {
           const i = entry.idx;
-          const bs = boxSizeFor(i, base);
+          const bs = boxSizeFor(i);
           const b = boxBodies[i];
           if (!b || suspended.has(i)) return;
           boxes[i].style.visibility="";
@@ -1429,7 +1428,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           } else {
             body = backend.makeCircle(x, y, sp.r, {
               restitution: 0.72 + Math.random() * 0.06,
-              friction: 0.22,
+              friction: 0.14,
               frictionAir: 0.012,
               density: 0.00105
             });
@@ -1454,7 +1453,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             ? (b.position.x - b._renderPrevX) ** 2 + (b.position.y - b._renderPrevY) ** 2
             : spdSq;
           // Damp slow rolling oscillation in pockets without touching lively bounces
-          if (spdSq < 0.75) {
+          if (spdSq < 0.75 && Math.abs(backend.gravity.x) < .15) {
             const nvx = vx * 0.84, nvy = vy * 0.84, nav = av * 0.76;
             if (window.Matter && b.parts) {
               window.Matter.Body.setVelocity(b, { x: nvx, y: nvy });
@@ -1568,11 +1567,12 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         const shOp = (0.8 * Math.max(0, Math.cos(pose.angle))).toFixed(2);
         const depthZ = String(15 + Math.max(0, Math.min(13, Math.round((pose.y / Math.max(1, sh)) * 13))));
         const cache = box._cssCache || (box._cssCache = {});
-        if (cache.px !== px) { cache.px = px; box.style.setProperty('--px', px); }
-        if (cache.py !== py) { cache.py = py; box.style.setProperty('--py', py); }
-        if (cache.rx !== rx) { cache.rx = rx; box.style.setProperty('--rx', rx); }
-        if (cache.ry !== ry) { cache.ry = ry; box.style.setProperty('--ry', ry); }
-        if (cache.rz !== rz) { cache.rz = rz; box.style.setProperty('--rz', rz); }
+        // A single transform avoids invalidating inherited variables on every face.
+        const transform = `translate3d(${px},${py},0) translate(-50%,-50%) rotateX(${rx}) rotateY(${ry}) rotateZ(${rz})`;
+        if (cache.transform !== transform) {
+          cache.transform = transform;
+          box.style.transform = transform;
+        }
         if (cache.zi !== depthZ) { cache.zi = depthZ; box.style.zIndex = depthZ; }
         if (cache.shOp !== shOp) {
           cache.shOp = shOp;
@@ -1597,6 +1597,36 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           if (b && !b.isStatic && !b.isSleeping) return false;
         }
         return true;
+      }
+
+      // A buoyant prize follows the local pile surface without burying the link.
+      const cv=document.querySelector('#prizeCV');
+      let cx,cy,vx=0,vy=0;
+      function moveCV(dt){
+        if(drainingActive || avalancheQueue.length || !boxBodies.length){
+          cv.hidden=true;cx=undefined;return false;
+        }
+        const {w,h}=stageBounds(), gx=backend.gravity.x;
+        const tx=Math.max(82,Math.min(w-82,w-84+gx*(w-166)));
+        if(cx===undefined){cx=tx;cy=-44;vx=vy=0}
+        const t=Math.min(.032,dt/1000);
+        vx+=(92*(tx-cx)-17*vx)*t;
+        cx=Math.max(80,Math.min(w-80,cx+vx*t));
+        let surface=h*.77;
+        for(const {body:b,r} of ballItems)
+          if(b && b.position.y>h*.36 && Math.abs(b.position.x-cx)<70+r)
+            surface=Math.min(surface,b.position.y-r);
+        boxBodies.forEach((b,i)=>{
+          if(b&&!suspended.has(i)&&b.position.y>h*.36&&Math.abs(b.position.x-cx)<73+(b.w||bodySize.W)*.55)
+            surface=Math.min(surface,b.position.y-bodyExtentY(b)-9);
+        });
+        const ty=Math.max(h*.42,surface-26);
+        vy+=Math.min(2450,132*(ty-cy)-16*vy)*t;
+        cy+=vy*t;
+        if(prefersReduced){cx=tx;cy=ty;vx=vy=0}
+        cv.hidden=false;
+        cv.style.transform='translate3d('+cx+'px,'+cy+'px,0) translate(-50%,-50%) rotate('+(7+Math.max(-15,Math.min(10,vx*.025)))+'deg)';
+        return Math.abs(cx-tx)+Math.abs(cy-ty)+Math.abs(vx)+Math.abs(vy)>1;
       }
 
       function tick(now) {
@@ -1636,7 +1666,10 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         if (dragCtrl) dragCtrl.stepDrag();
         if (keyCtrl) keyCtrl.stepKeys(now);
 
-        accumulator += frameDt;
+        // A swinging claw can animate for seconds after the pile has settled.
+        // Skip the solver and reuse the canvas until a body actually wakes.
+        const resting = pileAtRest && !drainingActive && !avalancheActive && allSleeping();
+        accumulator = resting ? 0 : accumulator + frameDt;
         let substeps = 0;
         let stepped = false;
         while (accumulator >= FIXED_DT && substeps < 3) {
@@ -1659,11 +1692,14 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           if (onSettledCb) { const cb = onSettledCb; onSettledCb = null; cb(); }
         }
         const renderAlpha = sleepingNow ? 1 : (stepped || !sleepingNow ? Math.max(0, Math.min(1, accumulator / FIXED_DT)) : 1);
-        syncAllDOM(renderAlpha);
-        drawBallsCanvas(renderAlpha);
+        if (!resting) {
+          syncAllDOM(renderAlpha);
+          drawBallsCanvas(renderAlpha);
+        }
+        pileAtRest = sleepingNow;
         const swingActive = swingCtrl ? swingCtrl.step(frameDt / 1000) : false;
 
-        const keepRunning = drainingActive || avalancheActive || !sleepingNow || swingActive || draggedIndex !== null || draggedBall !== null || (keyCtrl && keyCtrl.isActive());
+        const keepRunning = moveCV(frameDt) || drainingActive || avalancheActive || !sleepingNow || swingActive || draggedIndex !== null || draggedBall !== null || (keyCtrl && keyCtrl.isActive());
         if (keepRunning) {
           rafId = requestAnimationFrame(tick);
         } else {
@@ -1688,11 +1724,17 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         wakeSimulation();
       }
 
+      let wakeX = 0, wakeY = 1;
       function setGravity(gx, gy) {
-        const prevX = backend.gravity.x, prevY = backend.gravity.y;
+        if (!Number.isFinite(gx) || !Number.isFinite(gy)) return;
+        const wasTilted = backend.gravity.x !== 0;
         backend.gravity.x = gx;
         backend.gravity.y = gy;
-        if (Math.hypot(gx - prevX, gy - prevY) > 0.015) wakeAllBodies();
+        // Accumulate gentle changes. Comparing adjacent sensor events misses slow rolls.
+        if (Math.hypot(gx - wakeX, gy - wakeY) >= .055 || (wasTilted && gx === 0)) {
+          wakeX = gx; wakeY = gy;
+          wakeAllBodies();
+        }
       }
 
       function applyShakeImpulse(ix = 0, iy = 0) {
@@ -1852,7 +1894,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
               isStatic: false,
               density: 0.00185 + (i % 3) * 0.00016,
               restitution: 0.16,
-              friction: 0.44,
+              friction: 0.32,
               frictionStatic: 0.48,
               frictionAir: 0.016
             });
@@ -1974,7 +2016,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       let lastClawX = null;
 
       function renderRig() {
-        let key=[rig.x,rig.rodH,rig.span,rig.openFrac,cableState.x,clawState.angle,rig.attached?.index,rig.attached?.liftBlend].join(',');
+        let key=[rig.x,rig.rodH,rig.span,rig.openFrac,cableState.x.toFixed(2),rig.attached ? clawState.angle.toFixed(2) : 0,rig.attached?.index,rig.attached?.liftBlend].join(',');
         if(key===prevDraw)return;prevDraw=key;
         claw.style.left = `${rig.x.toFixed(2)}px`;
         claw.style.setProperty('--rodH', `${rig.rodH.toFixed(2)}px`);
@@ -2038,7 +2080,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           const dMain = `M 140 -24 Q ${bowX.toFixed(1)} ${(headTopU * 0.48).toFixed(1)} 140 ${bendStartY.toFixed(1)} C 140 ${loopApexY.toFixed(1)} ${portX} ${loopApexY.toFixed(1)} ${portX} ${portY.toFixed(1)}`;
           const dHi = `M 139.2 -24 Q ${(bowX - 0.8).toFixed(1)} ${(headTopU * 0.48).toFixed(1)} 139.2 ${bendStartY.toFixed(1)} C 139.2 ${(loopApexY - 1.2).toFixed(1)} ${portX} ${(loopApexY - 1.2).toFixed(1)} ${portX} ${portY.toFixed(1)}`;
 
-          const sh = stage.clientHeight || window.innerHeight || 800;
+          const sh = window.innerHeight || 800;
           const idleR = isMobile() ? 94 : Math.max(106, Math.min(sh * .19, 152));
           const stretch = Math.max(0.84, Math.min(1.48, 0.92 + (rig.rodH - idleR) / 520));
           const dashOn = (1.35 * stretch).toFixed(2), dashOff = (2.05 * stretch).toFixed(2);
@@ -2099,7 +2141,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           liveY: p.y,
           liveRz: (p.angle || 0) * 180 / Math.PI
         };
-        if(box){box.classList.add("held");box._cssCache={}}
+        if(box){box.style.removeProperty("transform");box.classList.add("held");box._cssCache={}}
         renderRig();
         physics.wakeSimulation();
       }
@@ -2577,7 +2619,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       window.addEventListener('keydown', e => {
         if (!entered || busy || currentIndex !== null || isWorldTransitioning()) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.target && e.target.closest && e.target.closest('.reveal, input, textarea, nav')) return;
+        if (e.target && e.target.closest && e.target.closest('.reveal, input, textarea, select, [contenteditable]')) return;
         if (e.code === 'KeyR' || e.code === 'Digit0') {
           held.clear();
           pulseUntil = 0;
@@ -2597,10 +2639,9 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       });
 
       window.addEventListener('keyup', e => {
-        if (!keyMap[e.code]) return;
-        held.delete(e.code);
+        if (!held.delete(e.code)) return;
         if (held.size === 0 && performance.now() >= pulseUntil) {
-          if (!motionCtrl || !motionCtrl.isActive()) physics.setGravity(0, 1);
+          physics.setGravity(0, 1);
         } else {
           const vec = computeVector();
           if (vec) physics.setGravity(vec.x, vec.y);
@@ -2608,9 +2649,10 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       });
 
       window.addEventListener('blur', () => {
+        if (!held.size && !pulseUntil) return;
         held.clear();
         pulseUntil = 0;
-        if (!motionCtrl || !motionCtrl.isActive()) physics.setGravity(0, 1);
+        physics.setGravity(0, 1);
       });
 
       function stepKeys(now) {
@@ -2623,7 +2665,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
             physics.setGravity(pulseVec.x, pulseVec.y);
           } else {
             pulseUntil = 0;
-            if (!motionCtrl || !motionCtrl.isActive()) physics.setGravity(0, 1);
+            physics.setGravity(0, 1);
           }
         }
       }
@@ -2648,7 +2690,11 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       let enabled = false;
       let orientListening = false;
       let motionListening = false;
-      let permissionRequested = false;
+      let allowedOrient = false, allowedMotion = false;
+      let lastOrientation = -Infinity, lastSample = -Infinity;
+      let pendingOrientation = null;
+      const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       let smoothGx = 0, smoothGy = 1;
       let hpLow = { x: 0, y: 0, z: 0, init: false };
       let lastShakeAt = 0;
@@ -2668,25 +2714,33 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         return { x: dx, y: dy };
       }
 
+      function applyTilt(x, y, now) {
+        if (keyCtrl.isActive() || document.hidden) return;
+        const tilt = mapToScreen(x, y);
+        // Keep a floor when the phone lies flat. A mild roll must overcome static friction.
+        const side = Math.max(0, Math.abs(tilt.x) - .035);
+        const gx = Math.sign(tilt.x) * Math.min(1.45, side * 7.5);
+        const gy = tilt.y < -.45 ? Math.max(-1, tilt.y) : Math.max(.6, Math.min(1, tilt.y));
+        const alpha = 1 - Math.exp(-Math.max(1, now - lastSample) / 55);
+        lastSample = now;
+        smoothGx += (gx - smoothGx) * alpha;
+        smoothGy += (gy - smoothGy) * alpha;
+        if (!gx && Math.abs(smoothGx) < .03) smoothGx = 0;
+        physics.setGravity(smoothGx, smoothGy);
+      }
+
       function onOrientation(e) {
-        if (!enabled || prefersReduced || busy || currentIndex !== null || !entered || isWorldTransitioning()) return;
+        if (!enabled || prefersReduced || busy || currentIndex !== null || isWorldTransitioning()) return;
         if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma) || Math.abs(e.beta)>180 || Math.abs(e.gamma)>90) return;
+        // DevTools may emit a single reading while the prizes are still dropping.
+        if (!entered) {
+          pendingOrientation = { beta: e.beta, gamma: e.gamma };
+          return;
+        }
         const b = e.beta * Math.PI / 180;
         const g = e.gamma * Math.PI / 180;
-
-        const gxDev = Math.cos(b) * Math.sin(g);
-        const gyDev = Math.sin(b);
-        const mapped = mapToScreen(gxDev, gyDev);
-
-        const alpha = 0.24;
-        smoothGx += (mapped.x - smoothGx) * alpha;
-        smoothGy += (mapped.y - smoothGy) * alpha;
-
-        const mag = Math.hypot(smoothGx, smoothGy);
-        let gx = smoothGx, gy = smoothGy;
-        if (mag > 1) { gx /= mag; gy /= mag; }
-        if (keyCtrl && keyCtrl.isActive()) return;
-        physics.setGravity(gx, gy);
+        lastOrientation = performance.now();
+        applyTilt(Math.cos(b) * Math.sin(g), Math.sin(b), lastOrientation);
       }
 
       function onMotion(e) {
@@ -2694,6 +2748,13 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         let ax = 0, ay = 0, az = 0;
         for (const reading of [e.acceleration,e.accelerationIncludingGravity]){
           if(reading && [reading.x,reading.y,reading.z].some(n=>n!=null&&(!Number.isFinite(n)||Math.abs(n)>1000)))return;
+        }
+        const gravity = e.accelerationIncludingGravity;
+        const sampleTime = performance.now();
+        if (sampleTime - lastOrientation > 350 && gravity &&
+            Number.isFinite(gravity.x) && Number.isFinite(gravity.y)) {
+          const sign = apple ? 1 : -1;
+          applyTilt(sign * gravity.x / 9.81, -sign * gravity.y / 9.81, sampleTime);
         }
         const acc = e.acceleration;
         if (acc && (acc.x != null || acc.y != null || acc.z != null)) {
@@ -2751,21 +2812,23 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           attach(true, true);
           return Promise.resolve(true);
         }
-        if (permissionRequested) return Promise.resolve(false);
-        permissionRequested = true;
+
 
         // Start iOS permission requests synchronously within the user gesture stack
-        const orientReq = (hasOrient && typeof DeviceOrientationEvent.requestPermission === 'function')
-          ? Promise.resolve(DeviceOrientationEvent.requestPermission()).catch(() => 'denied')
-          : Promise.resolve(hasOrient ? 'granted' : 'denied');
-        const motionReq = (hasMotion && typeof DeviceMotionEvent.requestPermission === 'function')
-          ? Promise.resolve(DeviceMotionEvent.requestPermission()).catch(() => 'denied')
-          : Promise.resolve(hasMotion ? 'granted' : 'denied');
-
+        function request(api) {
+          if (!api) return Promise.resolve('denied');
+          try {
+            return typeof api.requestPermission === 'function'
+              ? Promise.resolve(api.requestPermission()).catch(() => 'denied')
+              : Promise.resolve('granted');
+          } catch { return Promise.resolve('denied'); }
+        }
+        const orientReq = request(window.DeviceOrientationEvent);
+        const motionReq = request(window.DeviceMotionEvent);
         return Promise.all([orientReq, motionReq]).then(([orientState, motionState]) => {
+          const okOrient = allowedOrient = orientState === 'granted';
+          const okMotion = allowedMotion = motionState === 'granted';
           if (prefersReduced) return false;
-          const okOrient = orientState === 'granted';
-          const okMotion = motionState === 'granted';
           if (okOrient || okMotion) {
             attach(okOrient, okMotion);
             return true;
@@ -2779,24 +2842,30 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       }
 
       function activateOnReady() {
-        if (!supported || prefersReduced || needsPermission || enabled) return;
-        attach(true, true);
+        if (!supported || prefersReduced || enabled) return;
+        attach(!needsPermission || allowedOrient, !needsPermission || allowedMotion);
       }
 
       function disable() {
         enabled = false;
         detach();
+        pendingOrientation = null;
+        lastSample = lastOrientation = -Infinity;
         physics.setGravity(0, 1);
       }
 
       // On devices without explicit permission gates, attach passively right away (active once entered)
-      if (supported && !needsPermission && !prefersReduced) {
+      if (!simpleView && supported && !needsPermission && !prefersReduced) {
         attach(true, true);
       }
 
       return {
         activateFromGesture,
         activateOnReady,
+        startPlay() {
+          if (pendingOrientation) onOrientation(pendingOrientation);
+          pendingOrientation = null;
+        },
         disable,
         isActive: () => enabled && !prefersReduced && busy === false && currentIndex === null && !isWorldTransitioning()
       };

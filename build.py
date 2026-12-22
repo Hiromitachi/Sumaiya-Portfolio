@@ -15,6 +15,13 @@ def uri(name):
  return 'data:'+typ+';base64,'+b64encode(f.read_bytes()).decode()
 for name in ['still.png','portrait.png','sumaiya.png','inter.woff','pixel.woff','serif.woff','titan.woff']:
  s=s.replace(name,uri(name))
+resume=root/'Sumaiya-Kalim-Resume.pdf'
+link=''
+if resume.exists():
+ if not resume.read_bytes().startswith(b'%PDF-'): raise ValueError('Expected a PDF')
+ (out/resume.name).write_bytes(resume.read_bytes())
+ link='<a class="resumeLink" href="Sumaiya-Kalim-Resume.pdf" download>Download résumé ↓</a>'
+s=s.replace('<!--resume-->',link)
 scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
 assert len(scripts)==10
 hashes=' '.join("'sha256-"+b64encode(hashlib.sha256(js.encode()).digest()).decode()+"'" for js in scripts)

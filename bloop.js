@@ -1,4 +1,4 @@
-window.friend=function(){
+function createBloop(){
 const host=document.querySelector('#friend'), reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let x=0,y=0,born=0,poke=-10,now=0,render;
 let releaseGPU=()=>{};
@@ -179,5 +179,5 @@ function frame(ms){
  now=ms/1000;if(render)render(reduce?.1:now,now-born);
  if(!reduce)requestAnimationFrame(frame)
 }
-return {finish(){removeEventListener('pointermove',followPointer);host.onpointerdown=null;releaseGPU?.()},enter(){born=performance.now()/1000;requestAnimationFrame(frame);document.querySelector('#mascot-stage').prepend(host);host.classList.add('live');setTimeout(()=>host.classList.add('delivered'),1980)},exit(){document.getElementById('fingers')?.remove();host.classList.add('bye');setTimeout(()=>host.hidden=true,510)}}
-}();
+return {finish(){born=0;host.hidden=true;removeEventListener('pointermove',followPointer);host.onpointerdown=null;releaseGPU?.()},enter(){born=performance.now()/1000;requestAnimationFrame(frame);document.querySelector('#mascot-stage').prepend(host);host.classList.add('live');setTimeout(()=>host.classList.add('delivered'),1980)},exit(){document.getElementById('fingers')?.remove();host.classList.add('bye');setTimeout(()=>host.hidden=true,510)}}
+}
