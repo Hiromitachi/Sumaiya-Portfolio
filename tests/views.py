@@ -4,15 +4,18 @@ def wait(expr):
   if a.evaluate(expr):return
   a.wait_for_timeout(60)
  raise AssertionError((expr,errors))
-def download():
- with a.expect_download() as event:a.locator(".resumeLink:visible").first.click(timeout=18000)
- assert event.value.path().read_bytes()==Path("Sumaiya-Kalim-Resume.pdf").read_bytes()
+def view_resume():
+ link=a.locator('.resumeLink:visible').first
+ assert link.get_attribute('href')=='https://drive.google.com/drive/folders/1wEruKlx72TgQBf14PEBupUVGm5sBk78V?usp=sharing'
+ assert link.get_attribute('target')=='_blank'
+ assert 'noopener' in link.get_attribute('rel')
+ assert link.get_attribute('download') is None
 for w,h in [(320,640),(390,844),(768,1024),(1280,800)]:
  a=new(w,h,False)
  assert not a.locator('.resumeLink:visible,.classic:visible').count()
  a.goto(base+'?view=simple')
  a.wait_for_selector('#reader')
- download()
+ view_resume()
  print(a.title(),errors,flush=True)
  assert a.locator('.coverArt').count()==9
  assert a.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -29,7 +32,7 @@ for phase in ['loading','HELLO','NOTE_VISIBLE']:
  wait("entered")
  assert a.get_attribute('.classic','href')=='https://myportfolio-sumaiya.netlify.app/'
  a.wait_for_timeout(1500)
- download()
+ view_resume()
  if "snap" in sys.argv:a.wait_for_timeout(1700);a.screenshot(path="../playing.jpg")
  assert a.locator('.box').count()==7
  a.click('[data-nav="6"]');wait('currentIndex===6&&!busy')

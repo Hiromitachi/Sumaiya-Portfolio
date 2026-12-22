@@ -5,7 +5,7 @@ Hi, I’m Sumaiya Kalim. I build web apps and design interfaces. For my portfoli
 
 Here, every prize opens a different part of my story. And if you’re here to see my work between meetings, you can jump straight to Projects from the menu.
 
-[Play the arcade](https://hiromitachi.github.io/Sumaiya-Portfolio/) · [Simple view](https://myportfolio-sumaiya.netlify.app/) · [Download résumé](https://hiromitachi.github.io/Sumaiya-Portfolio/Sumaiya-Kalim-Resume.pdf)
+[Play the arcade](https://hiromitachi.github.io/Sumaiya-Portfolio/) · [Simple view](https://myportfolio-sumaiya.netlify.app/) · [View résumé](https://drive.google.com/drive/folders/1wEruKlx72TgQBf14PEBupUVGm5sBk78V?usp=sharing)
 
 ## Your first turn
 
@@ -29,7 +29,7 @@ I used JavaScript, HTML and CSS for the interface, Matter.js for the falling pri
 
 You can use Tab to move between controls, Enter or Space to activate buttons, and Escape to close a section. The site respects your device’s reduced-motion setting.
 
-Keep both files in `public/` together so the résumé download works. Replace `Sumaiya-Kalim-Resume.pdf` at the project root when updating the résumé. Edit the source files at the top level. Run `python3 build.py` after any change. The build writes public/index.html and deploy/policy.conf together. They must be released together without CDN rewriting or HTML minification. Serve only public/ on the web. The source index.html is for editing.
+Keep only the current résumé in the linked public Drive folder. The bundled PDF remains available for old bookmarks. Edit the source files at the top level. Run `python3 build.py` after any change. The build writes public/index.html and deploy/policy.conf together. They must be released together without CDN rewriting or HTML minification. Serve only public/ on the web. The source index.html is for editing.
 
 To test locally, run `python3 -m http.server 5050 --bind 127.0.0.1 --directory public` and open http://localhost:5050/. This development server does not enforce the production header, traffic or log policy.
 
