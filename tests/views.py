@@ -24,11 +24,16 @@ for w,h in [(320,640),(390,844),(768,1024),(1280,800)]:
  assert a.evaluate('scrollY>0')
  assert not errors,errors
  a.close()
-for phase in ['loading','HELLO','NOTE_VISIBLE']:
+for phase in ['frozen','NOTE_VISIBLE']:
  a=new(390,844,False)
- if phase!='loading':
-  a.click('.ice-frozen');wait(f"welcomeSeqCtrl.state==='{phase}'")
- a.click('#skip')
+ a.wait_for_selector('.ice-frozen',timeout=25000)
+ if phase=='frozen':
+  a.click('#skip')
+ else:
+  a.click('.ice-frozen')
+  assert not a.is_visible('#skip')
+  wait("welcomeSeqCtrl.state==='NOTE_VISIBLE'")
+  a.click('#note-start-btn')
  wait("entered")
  assert a.get_attribute('.classic','href')=='https://myportfolio-sumaiya.netlify.app/'
  a.wait_for_timeout(1500)

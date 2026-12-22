@@ -188,7 +188,7 @@ body.dark :is(button,a,[role=button],.reveal,.portfolioNote):focus-visible{outli
 }
 body:has(#iceOverlay.ice-frozen) #skip{color:white;text-shadow:0 1px 3px #12365e,0 0 8px #12365e99}
 #skip:focus-visible,.classic:focus-visible,.resumeLink:focus-visible{outline:3px solid #1660cb;outline-offset:2px}
-#mascot-stage:not([hidden])~#skip,body:has(#mascot-stage:not([hidden])) #skip{color:#433126;text-shadow:0 1px 3px white;left:10%;bottom:4px}
+#skip[hidden]{display:none}
 .classic{flex:none;white-space:nowrap;font:570 13px Inter;color:inherit;padding:11px}
 body.dark-nav .classic{color:white}
 .resumeLink{display:inline-flex;align-items:center;justify-content:center;border-radius:24px;padding:0 14px;min-height:40px;background:#af351b;color:white;font:600 14px Inter;text-decoration:none;box-shadow:0 2px 9px #31211713}

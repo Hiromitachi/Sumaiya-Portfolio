@@ -532,6 +532,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
           if(amount===1){
             counter.hidden=true;phase='frozen';if(document.activeElement===document.body)iceOverlay.focus({preventScroll:true});
             requestAnimationFrame(()=>{if(phase==='frozen'&&!audio)sfx('warm')});iceOverlay.classList.add('ice-frozen');
+            document.querySelector('#skip').hidden=false;
             iceOverlay.setAttribute('aria-label',"SUMAIYA’S PORTFOLIO. Tap to break the ice.");return
           }
         }
@@ -544,6 +545,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
       function breakAt(x,y){
         if(phase!=='frozen'||![x,y].every(Number.isFinite))return;
         x=max(0,min(W,x));y=max(0,min(H,y));
+        document.querySelector('#skip').hidden=true;
         brokenAt=performance.now();sfx('glass');iceOverlay.classList.add('ice-breaking');
         if(prefersReduced){sfx('splinter');complete();return}
         phase='breaking';snapshot=layer(canvas.width,canvas.height).canvas;
