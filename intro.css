@@ -80,4 +80,13 @@ body:not(.stage-live) #stage *{visibility:hidden!important}
 
 #iceOverlay:not(.ice-breaking){background:linear-gradient(108deg,#edf1f3,#fbfcfc 39%,#f0f4f5)}
 #iceOverlay:not(.ice-frozen) ~ #sound{visibility:hidden}
-#fillLevel{position:absolute;z-index:2;bottom:max(5.5vh,calc(env(safe-area-inset-bottom,0px) + 20px));left:50%;transform:translateX(-50%);color:#234553;font:500 clamp(14px,1.12vw,17px)/1.3 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.015em;pointer-events:none}
+/* The counter clears the full skip target, including device safe areas. */
+:root{
+  --skip-height:44px;
+  --skip-inset:max(clamp(6px,3vh,36px),env(safe-area-inset-bottom,0px));
+}
+#fillLevel{position:absolute;z-index:2;bottom:calc(var(--skip-inset) + var(--skip-height) + clamp(12px,2vh,22px));left:50%;transform:translateX(-50%);color:#234553;font:600 clamp(15px,1.15vw,17px)/1.3 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.015em;pointer-events:none}
+
+@media(max-height:440px){
+ #iceOverlay #tapCue{top:min(72%,calc(100% - var(--skip-inset) - var(--skip-height) - 32px));font-size:18px}
+}

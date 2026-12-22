@@ -179,7 +179,14 @@ body.dark :is(button,a,[role=button],.reveal,.portfolioNote):focus-visible{outli
 @media(pointer:coarse){#contentLayer .projectLinks a{min-height:42px}#closeStory{min-width:42px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){#portfolio-note.peel,.aboutGuide,.portfolioNote,.show .portfolioNote,.pass:after,.reveal,.skillSticker{animation:none!important;transition:none!important}}
 
-#skip{position:fixed;z-index:30000;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));min-width:64px;min-height:44px;border:none;background:none;color:white;text-decoration:underline;text-underline-offset:2px;font:550 15px Inter;cursor:pointer;text-shadow:0 1px 4px #11385ab0}
+#skip{
+ position:fixed;z-index:30000;left:50%;transform:translateX(-50%);
+ bottom:var(--skip-inset);min-width:68px;height:var(--skip-height);padding:0;
+ border:none;background:none;color:#24455b;cursor:pointer;
+ font:500 clamp(14px,1vw,15px)/1.3 Inter,sans-serif;
+ text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px;
+}
+body:has(#iceOverlay.ice-frozen) #skip{color:white;text-shadow:0 1px 3px #12365e,0 0 8px #12365e99}
 #skip:focus-visible,.classic:focus-visible,.resumeLink:focus-visible{outline:3px solid #1660cb;outline-offset:2px}
 #mascot-stage:not([hidden])~#skip,body:has(#mascot-stage:not([hidden])) #skip{color:#433126;text-shadow:0 1px 3px white;left:10%;bottom:4px}
 .classic{flex:none;white-space:nowrap;font:570 13px Inter;color:inherit;padding:11px}
