@@ -202,3 +202,10 @@ body.dark-nav .site-header nav.glass-nav{background:#212033a8;box-shadow:inset 0
 #pile .box[data-index="0"] .boxCavity img{display:none}
 @media(prefers-reduced-motion:reduce){#navScroll:before{transition:none}}
 #claw,#clawSvg{touch-action:none}
+
+/* Closed boxes need only their exterior while they tumble. */
+@media (max-width:900px), (pointer:coarse) {
+ #pile .box:not(.held):not(.open) :is(.boxCavity,.doorInterior,.backFace){display:none}
+ #pile .box .shadow{filter:none}
+ body.reading #pile .box:not(.held),body.reading #ballsCanvas{filter:none;opacity:.17}
+}

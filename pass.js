@@ -171,8 +171,8 @@ function visitSumaiya(guide){
  const img=new Image();img.src='sumaiya.png';img.alt='Sumaiya';img.draggable=false;
  frame.append(img);
  const map=document.createElement('canvas'),ctx=map.getContext('2d');
- map.width=map.height=860;
- ctx.scale(860/1254,860/1254);
+ map.width=map.height=isMobile()?560:860;
+ ctx.scale(map.width/1254,map.height/1254);
  let draw,raf=0,x=0,y=0,u=0,v=0,dispose=()=>{};
  const abort=new AbortController();
  const watch=new MutationObserver(()=>{
@@ -218,7 +218,7 @@ function visitSumaiya(guide){
    const surface=document.createElement('canvas');
    if(surface.getContext('webgl2')){
     const T=THREE,gl=new T.WebGLRenderer({canvas:surface,alpha:true});
-    gl.setSize(720,720,false);
+    const size=isMobile()?512:720;gl.setSize(size,size,false);
     const scene=new T.Scene(),camera=new T.OrthographicCamera(-627,627,627,-627,1,3000);
     camera.position.z=1700;
     const mesh=new T.PlaneGeometry(1254,1254,112,112),pos=mesh.attributes.position;

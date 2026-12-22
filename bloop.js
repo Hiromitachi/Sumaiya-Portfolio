@@ -12,10 +12,11 @@ host.onpointerdown=()=>poke=now;
 try{
 const probe=document.createElement('canvas').getContext('webgl2');
 if(!probe)throw Error("Still mode");
+const mobile=isMobile() || matchMedia('(pointer:coarse)').matches;
 const slow=/swiftshader|llvmpipe|software rasterizer/i.test(probe.getParameter(probe.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL||7937));
 probe.getExtension('WEBGL_lose_context')?.loseContext();
 const T=THREE,scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,2,-2,.1,30),gl=new T.WebGLRenderer({alpha:true,antialias:!slow});
-camera.position.z=7;gl.setSize(slow?520:820,slow?520:820,false);host.append(gl.domElement);
+camera.position.z=7;const size=slow?520:mobile?600:820;gl.setSize(size,size,false);host.append(gl.domElement);
 const group=parent=>{let g=new T.Group();parent.add(g);return g},body=group(scene);
 function light(c,i,x,y,z){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
 scene.add(new T.HemisphereLight(0xfffaff,0xffbbac,1.65));light(0xfff8ed,2,-4,6,4);light(0xffede8,3,2,3,-3);
@@ -53,7 +54,7 @@ function fluff(obj,count,shape=false){
    v.x+=.055*f**3;return v
  }
  if(shape){
-   const geo=obj.geometry=new T.SphereGeometry(1,slow?80:160,slow?52:100),p=geo.attributes.position;
+   const geo=obj.geometry=new T.SphereGeometry(1,slow||mobile?80:160,slow||mobile?52:100),p=geo.attributes.position;
    for(let i=0;i<p.count;i++){let v=deform(new T.Vector3().fromBufferAttribute(p,i));p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals()
  }
  obj.material=new T.ShaderMaterial({
@@ -82,7 +83,7 @@ function fluff(obj,count,shape=false){
     #include <colorspace_fragment>
    }`
  });
- const total=Math.round(count*(slow?.19:.82)),positions=new Float32Array(total*6),colors=new Float32Array(total*8);
+ const total=Math.round(count*(slow ? .19 : mobile ? .52 : .82)),positions=new Float32Array(total*6),colors=new Float32Array(total*8);
  let seed=count+52;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(let i=0;i<total;i++){
    const h=rand()*2-1,r=Math.sqrt(1-h*h),a=rand()*6.283;

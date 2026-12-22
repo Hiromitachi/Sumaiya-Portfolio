@@ -708,8 +708,8 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       const M = window.Matter;
       const engine = M.Engine.create({
         enableSleeping: true,
-        positionIterations: 7,
-        velocityIterations: 5
+        positionIterations: isMobile()?5:7,
+        velocityIterations: isMobile()?4:5
       });
       engine.gravity.x = 0;
       engine.gravity.y = 1;
@@ -930,7 +930,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           ballsCtx = ballsCanvas.getContext && ballsCanvas.getContext('2d');
         }
         const { w, h } = stageBounds();
-        canvasDpr = Math.min(isMobile() ? 1.25 : 2, window.devicePixelRatio || 1, Math.sqrt(1800000 / (w * h)));
+        canvasDpr = Math.min(isMobile() ? 1.15 : 2, window.devicePixelRatio || 1, Math.sqrt(1800000 / (w * h)));
         ballsCanvas.width = Math.round(w * canvasDpr);
         ballsCanvas.height = Math.round(h * canvasDpr);
       }
@@ -1134,7 +1134,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           area7 += bs.W * bs.H;
         }
         const avgR = mobileScreen
-          ? Math.max(11.5, Math.min(15.5, Math.min(sw, sh) * 0.036))
+          ? Math.max(12, Math.min(16.5, Math.min(sw, sh) * 0.038))
           : Math.max(14.8, Math.min(18.2, Math.min(sw, sh) * 0.0235));
         // Rigid 2D bodies occupy extra void volume (~1.20x for tilted boxes, ~0.62-0.67 packing fraction for spheres)
         const halfScreenArea = areaStage * (isPortrait ? 0.46 : 0.48);
@@ -1144,7 +1144,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         const packedSphereArea = ballZoneArea * packFactor;
         const rawBallCount = Math.round(packedSphereArea / (Math.PI * avgR * avgR));
         const ballCount = mobileScreen
-          ? Math.max(48, Math.min(122, rawBallCount))
+          ? Math.max(48, Math.min(104, rawBallCount))
           : Math.max(120, Math.min(265, rawBallCount));
 
         const ballSpecs = [];
@@ -1267,7 +1267,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
           interactiveSet.set(slot, { boxIdx, xFrac: colFracs[k % colFracs.length], lane: k % lanes });
         });
 
-        const staggerMs = Math.min(13,930/totalItems);
+        const staggerMs = Math.min(mobileScreen?10:13,(mobileScreen?715:930)/totalItems);
         let bPtr = 0;
         for (let stepIdx = 0; stepIdx < totalItems; stepIdx++) {
           const tMs = stepIdx * staggerMs;
@@ -1301,7 +1301,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         avalancheQueue = queue;
         avalancheActive = true;
         avalancheElapsed = 0;
-        avalancheCloseAt = Math.max(1280, lastSpawnTime + 500);
+        avalancheCloseAt = Math.max(mobileScreen?1010:1280, lastSpawnTime + (mobileScreen?420:500));
         avalancheDoneAt = avalancheCloseAt + 110;
         syncAllDOM();
         drawBallsCanvas();
@@ -2722,7 +2722,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
       let orientListening = false;
       let motionListening = false;
       let allowedOrient = false, allowedMotion = false;
-      let lastOrientation = -Infinity, lastSample = -Infinity;
+      let lastOrientation = -Infinity, lastSample = -Infinity, lastAngle;
       let pendingOrientation = null;
       const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2737,8 +2737,7 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
         return ((raw % 360) + 360) % 360;
       }
 
-      function mapToScreen(dx, dy) {
-        const a = getScreenAngle();
+      function mapToScreen(dx, dy, a = getScreenAngle()) {
         if (a === 90) return { x: dy, y: -dx };
         if (a === 180) return { x: -dx, y: -dy };
         if (a === 270) return { x: -dy, y: dx };
@@ -2747,12 +2746,15 @@ const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
       function applyTilt(x, y, now) {
         if (keyCtrl.isActive() || document.hidden) return;
-        const tilt = mapToScreen(x, y);
+        const angle = getScreenAngle();
+        const tilt = mapToScreen(x, y, angle);
         // Keep a floor when the phone lies flat. A mild roll must overcome static friction.
         const side = Math.max(0, Math.abs(tilt.x) - .035);
         const gx = Math.sign(tilt.x) * Math.min(1.45, side * 7.5);
         const gy = tilt.y < -.45 ? Math.max(-1, tilt.y) : Math.max(.6, Math.min(1, tilt.y));
-        const alpha = 1 - Math.exp(-Math.max(1, now - lastSample) / 55);
+        // A rotation changes axes. Never blend the old screen direction into the new one.
+        const alpha = angle !== lastAngle ? 1 : 1 - Math.exp(-Math.max(1, now - lastSample) / 45);
+        lastAngle = angle;
         lastSample = now;
         smoothGx += (gx - smoothGx) * alpha;
         smoothGy += (gy - smoothGy) * alpha;

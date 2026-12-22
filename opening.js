@@ -43,7 +43,9 @@ function setupWelcome(){welcomeSeqCtrl.init()}
       const {min,max,sin,cos,PI,abs,random}=Math,clip=n=>min(1,max(0,n)),ease=v=>clip(v)**2*(3-2*clip(v));
       function layer(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})}
       function discard(){solution=solidPixels=frost=front=frame=grain=letterMask=null}
-      const rise=1.68;
+      const compact=isMobile() || matchMedia('(pointer:coarse)').matches;
+      const rise=compact ? 1.30 : 1.68;
+      const freezeSeconds=compact ? .82 : 1.04;
       let worker,prepared;
       function precompute(){
         if(!window.Worker||!window.OffscreenCanvas||prefersReduced||phase!=='loading')return;
@@ -72,7 +74,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
       function resize(){
         if(W===innerWidth&&H===innerHeight)return;
         if(phase==='breaking')return;
-        W=innerWidth;H=innerHeight;dpr=min(devicePixelRatio,2,Math.sqrt(1040000/W/H))||1;
+        W=innerWidth;H=innerHeight;dpr=min(devicePixelRatio,compact?1.4:2,Math.sqrt((compact?600000:1040000)/W/H))||1;
         canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
         ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
         worker?.terminate();worker=prepared=null;discard();
@@ -256,11 +258,12 @@ function setupWelcome(){welcomeSeqCtrl.init()}
           const top=min(near,far),base=max(near,far),span=base-top;
           const glint=.5+.5*sin(x*.055+t*4+3*c+.6*grain);
           const edgeShade=18*Math.exp(-min(i,width-i)/(.04*width));
+          const shade=215+5*sin(x*.006)-edgeShade;
           for(let j=0;j<rows;j++){
             const v=((j+y0)/scale-level)/unit,dist=v-top,h=v-base;
             const offset=4*(j*width+i);
             if(dist<=-1){pixels[offset+3]=0;continue}
-            let l=215+5*sin(x*.006)-edgeShade;
+            let l=shade;
             if(dist<.9)l=105+56*glint+19*b;
             else if(h<0){
               const f=dist/(span+.01);
@@ -410,7 +413,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
         shade.addColorStop(0,'#8ac3de');shade.addColorStop(.55,'#599ab6');shade.addColorStop(1,'#3f799d');
         glass.fillStyle=shade;glass.fillRect(0,0,canvas.width,canvas.height);glass.globalCompositeOperation='source-over';
         glass.drawImage(fault.canvas,0,0);
-        const splinters=Array.from({length:92},(_,i)=>{
+        const splinters=Array.from({length:compact?62:92},(_,i)=>{
           const angle=random()*tau,pick=shards[Math.floor(random()*shards.length)],base=i<98?origin:pick.cutPath[0],speed=U*(.185+random()*1.28)*(i<98?1:.42);
           return {x:base[0],y:base[1],vx:speed*cos(angle),vy:speed*sin(angle)-.35*U,delay:i<98?random()*.044:pick.delay,phi:angle,spin:25*R(),r:side*(.45+random()**2*5),t:random()}
         });
@@ -421,7 +424,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
         const xs=s.local.map(p=>p[0]),ys=s.local.map(p=>p[1]);
         const l=Math.floor(min(...xs))-1,t=Math.floor(min(...ys))-1;
         const w=Math.ceil(max(...xs))-l+1,h=Math.ceil(max(...ys))-t+1;
-        const scale=min(1.3,dpr),m=layer(Math.ceil(w*scale),Math.ceil(h*scale));
+        const scale=min(compact?1:1.3,dpr),m=layer(Math.ceil(w*scale),Math.ceil(h*scale));
         m.scale(scale,scale);m.translate(-l,-t);
         m.save();m.clip(s.path);
         m.drawImage(glass,-s.x,-s.y,W,H);m.restore();
@@ -509,7 +512,8 @@ function setupWelcome(){welcomeSeqCtrl.init()}
           if(sec>.93||(sec>.65&&crackData.shards.every(piece=>piece.gone))){complete();return}
         }else if(phase==='loading'){
           progress=max(progress,ready?(prefersReduced?1:min(1,elapsed/rise)):min(.96,elapsed/rise));
-          counter.textContent=Math.floor(progress*100)+'%';
+          const label=Math.floor(progress*100)+'%';
+          if(counter.textContent!==label) counter.textContent=label;
           water(progress,min(rise,elapsed));
           if(progress>=1){
             phase='freezing';liquidTime=rise;
@@ -527,7 +531,7 @@ function setupWelcome(){welcomeSeqCtrl.init()}
           freezeAt??=performance.now();
           const t=max(0,(ms-freezeAt)/1000);
           counter.style.opacity=1-ease((t-.07)/.18);
-          const amount=prefersReduced?1:clip(t/1.04);
+          const amount=prefersReduced?1:clip(t/freezeSeconds);
           solid(amount);
           if(amount===1){
             counter.hidden=true;phase='frozen';if(document.activeElement===document.body)iceOverlay.focus({preventScroll:true});

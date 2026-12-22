@@ -45,7 +45,7 @@ In About Me, tap Sumaiya to reveal the biography, then tilt or pull the ID, its 
 - machine.js contains the project, education, experience and skills data, physics and claw mechanism.
 - portfolio.js contains the seven section layouts, external links and picking sequence. My Design intentionally shows a work-in-progress card. Edit renderDesign when the collection is ready.
 - opening.js controls the water, freezing, fractures, greeting and note timing. Ice grows out of the filled water on one canvas. The cracks and pieces are computed at the point of impact.
-- bloop.js builds the mascot and animates the paws. still.png supplies the mascot fallback. portrait.png is a square recreation of the supplied photo. Replace that file to update only the ID portrait.
+- bloop.js builds the mascot and animates the paws. still.png supplies the mascot fallback. portrait.png is a square recreation of the supplied photo. The build embeds matching WebP copies of still.png, portrait.png and sumaiya.png. When updating a PNG, regenerate its same-size .webp copy at quality 91.
 - sumaiya.png is a front-view recreation from the character sheet. pass.js uses it on a shaped depth mesh with animated gaze. It also handles the hanging ID and independent keychain motion.
 - audio.js synthesizes effects locally. lights.js and controls.js handle the light switch and controls.
 - intro.css, game.css and collect.css apply the styling on top of base.css.

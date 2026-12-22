@@ -11,10 +11,10 @@ s=re.sub(r'<script src="([a-z]+\.js)"></script>',lambda m:'<script>\n'+(src/m[1]
 s=re.sub(r'<link rel="stylesheet" href="([a-z]+\.css)">',lambda m:'<style>\n'+(src/m[1]).read_text()+'\n</style>',s)
 def uri(name):
  f=src/name
- typ={'.woff':'font/woff','.ttf':'font/ttf','.png':'image/png'}[f.suffix]
+ typ={'.woff':'font/woff','.ttf':'font/ttf','.webp':'image/webp'}[f.suffix]
  return 'data:'+typ+';base64,'+b64encode(f.read_bytes()).decode()
 for name in ['still.png','portrait.png','sumaiya.png','inter.woff','pixel.woff','serif.woff','titan.woff']:
- s=s.replace(name,uri(name))
+ s=s.replace(name,uri(name.replace('.png','.webp')))
 resume=root/'Sumaiya-Kalim-Resume.pdf'
 if resume.exists():
  if not resume.read_bytes().startswith(b'%PDF-'): raise ValueError('Expected a PDF')
